@@ -39,6 +39,7 @@ import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.swipeUp
+import androidx.lifecycle.Lifecycle
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.ViewAction
 import androidx.test.espresso.action.CoordinatesProvider
@@ -666,20 +667,32 @@ class AppLaunchTest {
 
     @Test
     fun cachedNotesRemainVisibleAfterOfflineActivityRestart() {
-        val account = importAccount("alice", "Cached note", "etag-1", 10)
-        application.fakeBackend.enqueueFailure(
+        val app = application
+        val account = testAccount("alice")
+        val accountId = account.localAccountId()
+        val scenario = composeRule.activityRule.scenario
+        // Populate the cache while stopped, without startup work racing the refresh on reopen.
+        composeRule.runOnIdle { app.fakeSyncScheduler.pause() }
+        scenario.moveToState(Lifecycle.State.CREATED)
+        app.fakeBackend.enqueue(account, pull("Cached note", "etag-1", 10))
+        runBlocking {
+            app.component.importAccount(account)
+            app.component.refresh(accountId)
+        }
+        app.fakeBackend.enqueueFailure(
             account,
             BackendException.Retryable(IOException("offline access_token=top-secret"))
         )
-        // Reopening only refreshes stale accounts; the import above just synchronized this one.
-        application.component.settings.recordRefreshAttempt(
-            account.localAccountId(),
-            System.currentTimeMillis() - 300_001
-        )
+        app.component.settings.removeRefreshAttempt(accountId)
 
-        composeRule.activityRule.scenario.recreate()
+        scenario.recreate()
+        scenario.moveToState(Lifecycle.State.RESUMED)
 
         composeRule.waitForText("The server could not be reached")
+        assertEquals(
+            listOf(null, "etag-1"),
+            app.fakeBackend.checkpoints.map { it.second.collectionEtag }
+        )
         composeRule.onNodeWithTag("account-sync-error-details").assertDoesNotExist()
         composeRule.onNodeWithText("top-secret", substring = true).assertDoesNotExist()
         composeRule.onNodeWithTag("account-sync-error-toggle").performClick()
