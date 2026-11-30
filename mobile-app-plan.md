@@ -1344,7 +1344,16 @@ Deck support follows the QOwnNotes desktop integration (`NextcloudDeckService` a
   viewable. Cards open in the same editor with a fresh snapshot; editor browsing also inserts
   existing links as an undoable edit. Archiving asks for confirmation, keeps note links, and
   uses the REST archive endpoint with a fresh-snapshot check. Refreshes never mix list results.
-- Open: deleting existing cards, unarchiving, and board/list management.
+- The editor marks cards as done or not done on Deck versions that report the card `done`
+  property. The toggle saves the pending edits together with the done date through the REST
+  update endpoint after the same snapshot check. Deck's own done action moves a card to the
+  board's done list (`isDoneColumn`), but the REST update does not, so the app moves it with the
+  REST reorder endpoint and shows the list it was moved to. Marking a card as not done leaves it
+  in place, as Deck does. The editor stays open on a freshly loaded snapshot. Because Deck clears
+  `done` on updates that omit it, every update sends the current value where Deck supports it.
+- Deleting a card asks for confirmation, keeps note links, and uses the REST delete endpoint,
+  which moves the card to Deck's trash. A card that is already gone counts as deleted.
+- Open: unarchiving, and board/list management.
 
 ### Implemented Note Sharing
 

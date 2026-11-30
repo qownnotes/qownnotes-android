@@ -104,6 +104,22 @@
     <string name="deck_refresh">Aktualisieren</string>
     <string name="deck_archive_card">Karte archivieren</string>
     <string name="deck_archive_confirm">Diese Karte archivieren? Der Notizlink bleibt erhalten. Ungespeicherte Kartenänderungen werden nicht gespeichert.</string>
+    <string name="deck_done">Erledigt</string>
+    <string name="deck_mark_done">Als erledigt markieren</string>
+    <string name="deck_mark_done_hint">Deine Kartenänderungen werden mitgespeichert</string>
+    <string name="deck_done_since">Erledigt · %1$s</string>
+    <string name="deck_done_just_now">Gerade erledigt</string>
+    <string name="deck_reopen">Wieder öffnen</string>
+    <string name="deck_card_marked_done">Als erledigt markiert</string>
+    <string name="deck_card_moved_to">Nach „%1$s“ verschoben</string>
+    <string name="deck_card_moved_hint">Als erledigt markiert. Deck verschiebt erledigte Karten in die Erledigt-Liste ihres Boards.</string>
+    <string name="deck_card_marked_not_done">Als nicht erledigt markiert</string>
+    <string name="deck_archive">Archivieren</string>
+    <string name="deck_delete">Löschen</string>
+    <string name="deck_delete_card">Karte löschen</string>
+    <string name="deck_delete_card_question">Karte löschen?</string>
+    <string name="deck_delete_confirm">Deck verschiebt die Karte in den Papierkorb, aus dem sie wiederhergestellt werden kann. Der Notizlink bleibt erhalten. Ungespeicherte Kartenänderungen werden nicht gespeichert.</string>
+    <string name="deck_card_deleted">Karte gelöscht</string>
 
     <!-- Note tags -->
     <string name="tags_filter_all">Tags: Alle</string>

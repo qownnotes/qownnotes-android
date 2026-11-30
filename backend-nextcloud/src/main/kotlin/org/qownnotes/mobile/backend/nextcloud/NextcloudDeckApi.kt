@@ -8,10 +8,12 @@ import com.nextcloud.android.sso.api.ParsedResponse
 import io.reactivex.Observable
 import java.net.HttpURLConnection
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import org.qownnotes.mobile.core.BackendException
 import org.qownnotes.mobile.core.DeckBoard
 import org.qownnotes.mobile.core.DeckCard
 import org.qownnotes.mobile.core.DeckCardDetails
+import org.qownnotes.mobile.core.DeckCardDoneResult
 import org.qownnotes.mobile.core.DeckCardDraft
 import org.qownnotes.mobile.core.DeckCardLink
 import org.qownnotes.mobile.core.DeckStack
@@ -20,6 +22,7 @@ import org.qownnotes.mobile.core.NextcloudDeck
 import retrofit2.Call
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Headers
 import retrofit2.http.POST
@@ -82,6 +85,25 @@ internal interface DeckApi {
         @Path("stackId") stackId: Long,
         @Body request: DeckCardWriteDto
     ): Call<DeckCardDto>
+
+    /** Moves the card to [stackId] of the body. Deck responds with the list's cards. */
+    @Headers("Accept: application/json", "Content-Type: application/json")
+    @PUT("boards/{boardId}/stacks/{stackId}/cards/{cardId}/reorder")
+    fun reorderCard(
+        @Path("boardId") boardId: Long,
+        @Path("stackId") stackId: Long,
+        @Path("cardId") cardId: Long,
+        @Body request: JsonObject
+    ): Call<JsonElement>
+
+    /** Deck moves deleted cards to its trash, from where they can be restored. */
+    @Headers("Accept: application/json")
+    @DELETE("boards/{boardId}/stacks/{stackId}/cards/{cardId}")
+    fun deleteCard(
+        @Path("boardId") boardId: Long,
+        @Path("stackId") stackId: Long,
+        @Path("cardId") cardId: Long
+    ): Call<JsonElement>
 }
 
 internal fun loadDeckCardWithApi(deckApi: DeckApi, link: DeckCardLink): DeckCardDetails {
@@ -111,13 +133,95 @@ internal fun updateDeckCardWithApi(
     original: DeckCardDetails,
     draft: DeckCardDraft
 ): DeckCardDetails {
-    val title = NextcloudDeck.cardTitle(draft.title)
+    val current = reviewedDeckCardForWrite(deckApi, original, draft)
+    return writeDeckCard(deckApi, current, draft, current.done)
+}
+
+internal fun setDeckCardDoneWithApi(
+    deckApi: DeckApi,
+    original: DeckCardDetails,
+    draft: DeckCardDraft,
+    done: Boolean,
+    now: Instant = Instant.now()
+): DeckCardDoneResult {
+    if (original.archived) throw BackendException.Permission()
+    val current = reviewedDeckCardForWrite(deckApi, original, draft)
+    if (!current.doneSupported) throw BackendException.FeatureUnavailable(DONE_UNAVAILABLE)
+    val updated = writeDeckCard(
+        deckApi,
+        current,
+        draft,
+        if (done) current.done ?: now.truncatedTo(ChronoUnit.SECONDS).toString() else null
+    )
+    if (updated.isDone != done) throw BackendException.FeatureUnavailable(DONE_UNAVAILABLE)
+    val movedTo = if (done) moveToDoneStack(deckApi, updated) else null
+    // The editor stays open, so later edits must be checked against the card as Deck now has it.
+    val reloaded = loadDeckCardWithApi(deckApi, DeckCardLink(updated.boardId, updated.id))
+    return DeckCardDoneResult(reloaded, movedTo)
+}
+
+/**
+ * Deck moves a card to the board's done list only through its internal web route. The REST API
+ * sets the done date without moving the card, so mirror the move here.
+ */
+private fun moveToDoneStack(deckApi: DeckApi, card: DeckCardDetails): DeckStack? {
+    val doneStack = deckApi.getStacks(card.boardId).execute().deckBody("lists")
+        .firstOrNull { it.deletedAt == 0L && it.isDoneColumn }
+        ?: return null
+    val doneStackId = doneStack.id ?: throw BackendException.Protocol("Deck list is missing its id")
+    if (doneStackId == card.stackId) return null
+    val request = JsonObject().apply {
+        addProperty("stackId", doneStackId)
+        addProperty("order", 0)
+    }
+    deckApi.reorderCard(card.boardId, doneStackId, card.id, request).execute().deckBody("card")
+    return DeckStack(
+        doneStackId,
+        doneStack.title?.takeIf(String::isNotBlank) ?: "List $doneStackId"
+    )
+}
+
+internal fun deleteDeckCardWithApi(deckApi: DeckApi, original: DeckCardDetails) {
+    if (!original.editable) throw BackendException.Permission()
+    val current = try {
+        loadDeckCardWithApi(deckApi, DeckCardLink(original.boardId, original.id))
+    } catch (missing: BackendException.RemoteMissing) {
+        return
+    }
+    if (!current.editable) throw BackendException.Permission()
+    if (current != original) throw BackendException.Conflict()
+    val response = deckApi.deleteCard(current.boardId, current.stackId, current.id).execute()
+    // A card deleted concurrently already has the requested outcome.
+    if (response.isSuccessful || response.code() == HttpURLConnection.HTTP_NOT_FOUND) return
+    response.deckBody("card")
+}
+
+private const val DONE_UNAVAILABLE =
+    "Marking cards as done requires a newer version of the Deck app on Nextcloud"
+
+/** The current server card, when it still matches the snapshot the user reviewed. */
+private fun reviewedDeckCardForWrite(
+    deckApi: DeckApi,
+    original: DeckCardDetails,
+    draft: DeckCardDraft
+): DeckCardDetails {
+    NextcloudDeck.cardTitle(draft.title)
         ?.takeIf { it.length <= NextcloudDeck.MAX_CARD_TITLE_LENGTH }
         ?: throw IllegalArgumentException("Invalid Deck card title")
     if (!original.editable) throw BackendException.Permission()
     val current = loadDeckCardWithApi(deckApi, DeckCardLink(original.boardId, original.id))
     if (!current.editable) throw BackendException.Permission()
     if (current != original) throw BackendException.Conflict()
+    return current
+}
+
+private fun writeDeckCard(
+    deckApi: DeckApi,
+    current: DeckCardDetails,
+    draft: DeckCardDraft,
+    done: String?
+): DeckCardDetails {
+    val title = requireNotNull(NextcloudDeck.cardTitle(draft.title))
     val request = JsonObject().apply {
         addProperty("title", title)
         addProperty("description", draft.description)
@@ -138,10 +242,7 @@ internal fun updateDeckCardWithApi(
         )
         // Deck clears the done state of cards updated without it. Older versions do not know it.
         if (current.doneSupported) {
-            add(
-                "done",
-                current.done?.let { com.google.gson.JsonPrimitive(it) } ?: JsonNull.INSTANCE
-            )
+            add("done", done?.let { com.google.gson.JsonPrimitive(it) } ?: JsonNull.INSTANCE)
         }
     }
     // Deck Gson uses serializeNulls for both standard Retrofit and SSO, which serializes @Body
@@ -372,7 +473,8 @@ internal data class DeckStackDto(
     val title: String? = null,
     val order: Int? = null,
     val deletedAt: Long = 0,
-    val cards: List<DeckCardDto>? = null
+    val cards: List<DeckCardDto>? = null,
+    val isDoneColumn: Boolean = false
 )
 
 internal data class DeckCardWriteDto(

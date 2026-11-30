@@ -25,4 +25,20 @@
     <string name="deck_refresh">Обновить</string>
     <string name="deck_archive_card">Архивировать карточку</string>
     <string name="deck_archive_confirm">Архивировать карточку? Ссылка в заметке останется. Несохранённые изменения карточки не будут сохранены.</string>
+    <string name="deck_done">Выполнено</string>
+    <string name="deck_mark_done">Отметить как выполненную</string>
+    <string name="deck_mark_done_hint">Изменения карточки тоже будут сохранены</string>
+    <string name="deck_done_since">Выполнено · %1$s</string>
+    <string name="deck_done_just_now">Выполнено только что</string>
+    <string name="deck_reopen">Открыть снова</string>
+    <string name="deck_card_marked_done">Отмечено как выполненное</string>
+    <string name="deck_card_moved_to">Перемещено в «%1$s»</string>
+    <string name="deck_card_moved_hint">Отмечено как выполненное. Deck перемещает выполненные карточки в список выполненных на их доске.</string>
+    <string name="deck_card_marked_not_done">Отмечено как невыполненное</string>
+    <string name="deck_archive">В архив</string>
+    <string name="deck_delete">Удалить</string>
+    <string name="deck_delete_card">Удалить карточку</string>
+    <string name="deck_delete_card_question">Удалить карточку?</string>
+    <string name="deck_delete_confirm">Deck переместит карточку в корзину, откуда её можно восстановить. Ссылка в заметке сохранится. Несохранённые изменения карточки не будут сохранены.</string>
+    <string name="deck_card_deleted">Карточка удалена</string>
 </resources>

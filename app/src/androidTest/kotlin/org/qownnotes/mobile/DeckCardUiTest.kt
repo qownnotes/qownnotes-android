@@ -4,6 +4,8 @@ import android.view.InputDevice
 import android.view.MotionEvent
 import android.widget.TextView
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -252,6 +254,91 @@ class DeckCardUiTest {
             ).first().single().localId
             assertEquals(linkMarkdown, application.component.noteRepository.get(localId)!!.content)
         }
+    }
+
+    @Test
+    fun markingDoneSavesEditsReportsTheMoveToTheDoneListAndCanBeUndone() {
+        importLinkedNote()
+        application.fakeBackend.existingDeckCards[42] = card.copy(doneSupported = true)
+        application.fakeBackend.deckDoneStack = DeckStack(12, "Done")
+        openBrowser()
+        waitForTag("deck-browser-card-42")
+        composeRule.onNodeWithTag("deck-browser-card-42").performClick()
+        waitForTag("deck-edit-title")
+        composeRule.onNodeWithTag("deck-edit-done").assertIsOff()
+        composeRule.onNodeWithTag("deck-edit-title").performTextReplacement("Called Alice")
+        application.fakeBackend.setDeckCardDoneFailure =
+            BackendException.Retryable(Exception("offline"))
+        composeRule.onNodeWithTag("deck-edit-done").performScrollTo().performClick()
+        waitForTag("deck-edit-error")
+        composeRule.onNodeWithTag("deck-edit-title").assertTextContains("Called Alice")
+        composeRule.onNodeWithTag("deck-edit-done-message").assertDoesNotExist()
+
+        composeRule.onNodeWithTag("deck-edit-done").performScrollTo().performClick()
+        waitForTag("deck-edit-done-message")
+        composeRule.onNodeWithTag("deck-edit-done-message")
+            .assertTextContains("Moved to “Done”", substring = true)
+        composeRule.onNodeWithTag("deck-edit-done").assertIsOn()
+        composeRule.onNodeWithTag("deck-edit-error").assertDoesNotExist()
+        assertEquals(
+            listOf(Triple(42L, DeckCardDraft("Called Alice", "Report", null), true)),
+            application.fakeBackend.doneDeckCardChanges
+        )
+        assertEquals(12L, application.fakeBackend.existingDeckCards[42]!!.stackId)
+
+        // The editor continues from the saved card, so further edits save without a conflict.
+        composeRule.onNodeWithTag("deck-edit-description").performTextReplacement("Went well")
+        composeRule.onNodeWithTag("deck-edit-save").performClick()
+        waitUntilGone("deck-edit-dialog")
+        assertEquals(
+            listOf(DeckCardDraft("Called Alice", "Went well", null)),
+            application.fakeBackend.updatedDeckCards
+        )
+        // The browser refreshed: the card left the Inbox list for the board's done list.
+        waitForTag("deck-browser-empty")
+
+        composeRule.onNodeWithTag("deck-browser-target").performClick()
+        composeRule.onNodeWithTag("deck-browser-target-2-12").performClick()
+        waitForTag("deck-browser-card-42")
+        composeRule.onNodeWithTag("deck-browser-card-42").performClick()
+        waitForTag("deck-edit-title")
+        composeRule.onNodeWithTag("deck-edit-done").assertIsOn()
+        composeRule.onNodeWithTag("deck-edit-done").performScrollTo().performClick()
+        waitForTag("deck-edit-done-message")
+        composeRule.onNodeWithTag("deck-edit-done-message")
+            .assertTextContains("Marked as not done", substring = true)
+        composeRule.onNodeWithTag("deck-edit-done").assertIsOff()
+        assertEquals(false, application.fakeBackend.doneDeckCardChanges.last().third)
+        // Marking a card as not done leaves it where it is, as Deck does.
+        assertEquals(12L, application.fakeBackend.existingDeckCards[42]!!.stackId)
+        composeRule.onNodeWithTag("deck-edit-close").performClick()
+        waitUntilGone("deck-edit-dialog")
+    }
+
+    @Test
+    fun deletingRequiresConfirmationKeepsInputOnFailureAndRefreshesBrowser() {
+        importLinkedNote()
+        openBrowser()
+        waitForTag("deck-browser-card-42")
+        composeRule.onNodeWithTag("deck-browser-card-42").performClick()
+        waitForTag("deck-edit-title")
+        // Deck versions without done support do not offer marking cards as done.
+        composeRule.onNodeWithTag("deck-edit-done").assertDoesNotExist()
+        composeRule.onNodeWithTag("deck-edit-title").performTextReplacement("Unsaved edit")
+        composeRule.onNodeWithTag("deck-edit-delete").performScrollTo().performClick()
+        composeRule.onNodeWithTag("deck-cancel-delete").performClick()
+        assertTrue(application.fakeBackend.deletedDeckCards.isEmpty())
+        application.fakeBackend.deleteDeckCardFailure = BackendException.Permission()
+        composeRule.onNodeWithTag("deck-edit-delete").performScrollTo().performClick()
+        composeRule.onNodeWithTag("deck-confirm-delete").performClick()
+        waitForTag("deck-edit-error")
+        composeRule.onNodeWithTag("deck-edit-title").assertTextContains("Unsaved edit")
+        composeRule.onNodeWithTag("deck-edit-delete").performScrollTo().performClick()
+        composeRule.onNodeWithTag("deck-confirm-delete").performClick()
+        waitUntilGone("deck-edit-dialog")
+        waitForTag("deck-browser-empty")
+        assertEquals(listOf(42L), application.fakeBackend.deletedDeckCards)
+        assertNull(application.fakeBackend.existingDeckCards[42])
     }
 
     @Test

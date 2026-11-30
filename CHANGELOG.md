@@ -24,6 +24,11 @@ zero-based increasing release counter within the month. See [the release guide](
   is on and subfolders are used, a chip below the name shows the subfolder the note is created in;
   tap it to pick another one or create a new one
   ([#34](https://github.com/qownnotes/qownnotes-android/issues/34)).
+- Mark Nextcloud Deck cards as done, and delete them, right from the card editor. **Mark as done**
+  also saves your card edits. When the board has a done list, the card moves there, just like in
+  Deck, and the editor tells you which list it was moved to. **Reopen** marks it as not done again.
+  Deleting asks for confirmation and moves the card to the Deck trash, where it can be restored.
+  Done cards show a **Done** badge in the Deck cards browser.
 
 ### Fixed
 

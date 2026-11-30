@@ -103,6 +103,22 @@
     <string name="deck_refresh">Refresh</string>
     <string name="deck_archive_card">Archive card</string>
     <string name="deck_archive_confirm">Archive this card? The note link will be kept. Unsaved card edits will not be saved.</string>
+    <string name="deck_done">Done</string>
+    <string name="deck_mark_done">Mark as done</string>
+    <string name="deck_mark_done_hint">Your card edits are saved too</string>
+    <string name="deck_done_since">Completed · %1$s</string>
+    <string name="deck_done_just_now">Completed just now</string>
+    <string name="deck_reopen">Reopen</string>
+    <string name="deck_card_marked_done">Marked as done</string>
+    <string name="deck_card_moved_to">Moved to “%1$s”</string>
+    <string name="deck_card_moved_hint">Marked as done. Deck moves done cards to the done list of their board.</string>
+    <string name="deck_card_marked_not_done">Marked as not done</string>
+    <string name="deck_archive">Archive</string>
+    <string name="deck_delete">Delete</string>
+    <string name="deck_delete_card">Delete card</string>
+    <string name="deck_delete_card_question">Delete card?</string>
+    <string name="deck_delete_confirm">Deck moves the card to its trash, where it can be restored. The note link will be kept. Unsaved card edits will not be saved.</string>
+    <string name="deck_card_deleted">Card deleted</string>
 
     <!-- Note tags -->
     <string name="tags_filter_all">Tags: All</string>

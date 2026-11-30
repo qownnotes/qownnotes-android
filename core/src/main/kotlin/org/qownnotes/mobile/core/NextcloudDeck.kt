@@ -47,6 +47,12 @@ data class DeckCardDetails(
     val isDone: Boolean get() = done != null
 }
 
+/**
+ * A card after it was marked as done or not done. [movedTo] is the board's done list when Deck
+ * moved the card there, as it does when a list of the board is configured as its done list.
+ */
+data class DeckCardDoneResult(val card: DeckCardDetails, val movedTo: DeckStack? = null)
+
 /** Optional Nextcloud Deck access for linking notes to cards. */
 interface NoteDeckBackend {
     /**
@@ -78,6 +84,20 @@ interface NoteDeckBackend {
     ): List<DeckCardDetails>
 
     suspend fun archiveDeckCard(account: Account, original: DeckCardDetails)
+
+    /**
+     * Saves [draft] and marks the card as done or not done. Like Deck itself, marking a card as
+     * done moves it to the board's done list when one is configured.
+     */
+    suspend fun setDeckCardDone(
+        account: Account,
+        original: DeckCardDetails,
+        draft: DeckCardDraft,
+        done: Boolean
+    ): DeckCardDoneResult
+
+    /** Moves the card to Deck's trash. A card that is already gone counts as deleted. */
+    suspend fun deleteDeckCard(account: Account, original: DeckCardDetails)
 
     /** Checks [original] against the server before updating. Deck has no atomic If-Match writes. */
     suspend fun updateDeckCard(

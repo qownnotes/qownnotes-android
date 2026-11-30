@@ -19,8 +19,10 @@ import org.qownnotes.mobile.core.BackendException
 import org.qownnotes.mobile.core.DeckBoard
 import org.qownnotes.mobile.core.DeckCard
 import org.qownnotes.mobile.core.DeckCardDetails
+import org.qownnotes.mobile.core.DeckCardDoneResult
 import org.qownnotes.mobile.core.DeckCardDraft
 import org.qownnotes.mobile.core.DeckCardLink
+import org.qownnotes.mobile.core.DeckStack
 import org.qownnotes.mobile.core.DeckStackTarget
 import org.qownnotes.mobile.core.ImageShrinkSettings
 import org.qownnotes.mobile.core.InsertDateFormats
@@ -313,6 +315,13 @@ class FakePullBackend :
     val updatedDeckCards = mutableListOf<DeckCardDraft>()
     var archiveDeckCardFailure: Throwable? = null
     val archivedDeckCards = mutableListOf<Long>()
+    var setDeckCardDoneFailure: Throwable? = null
+
+    /** The board's done list; marking a card in another list as done moves it there. */
+    var deckDoneStack: DeckStack? = null
+    val doneDeckCardChanges = mutableListOf<Triple<Long, DeckCardDraft, Boolean>>()
+    var deleteDeckCardFailure: Throwable? = null
+    val deletedDeckCards = mutableListOf<Long>()
     val deckCardListRequests = mutableListOf<Pair<DeckStackTarget, Boolean>>()
 
     var sharingPolicy = NoteSharingPolicy(linkSharingEnabled = true)
@@ -386,6 +395,43 @@ class FakePullBackend :
         if (existingDeckCards[original.id] != original) throw BackendException.Conflict()
         archivedDeckCards += original.id
         existingDeckCards[original.id] = original.copy(archived = true)
+    }
+
+    override suspend fun setDeckCardDone(
+        account: Account,
+        original: DeckCardDetails,
+        draft: DeckCardDraft,
+        done: Boolean
+    ): DeckCardDoneResult {
+        setDeckCardDoneFailure?.let {
+            setDeckCardDoneFailure = null
+            throw it
+        }
+        if (!original.editable || original.archived) throw BackendException.Permission()
+        if (existingDeckCards[original.id] != original) throw BackendException.Conflict()
+        doneDeckCardChanges += Triple(original.id, draft, done)
+        val moveTo = deckDoneStack?.takeIf { done && it.id != original.stackId }
+        val updated = original.copy(
+            title = draft.title,
+            description = draft.description,
+            dueAtEpochSeconds = draft.dueAtEpochSeconds,
+            done = if (done) original.done ?: java.time.Instant.now().toString() else null,
+            stackId = moveTo?.id ?: original.stackId
+        )
+        existingDeckCards[updated.id] = updated
+        return DeckCardDoneResult(updated, moveTo)
+    }
+
+    override suspend fun deleteDeckCard(account: Account, original: DeckCardDetails) {
+        deleteDeckCardFailure?.let {
+            deleteDeckCardFailure = null
+            throw it
+        }
+        if (!original.editable) throw BackendException.Permission()
+        val current = existingDeckCards[original.id] ?: return
+        if (current != original) throw BackendException.Conflict()
+        deletedDeckCards += original.id
+        existingDeckCards.remove(original.id)
     }
 
     override suspend fun deckCard(account: Account, link: DeckCardLink): DeckCardDetails {
@@ -637,6 +683,11 @@ class FakePullBackend :
         updatedDeckCards.clear()
         archiveDeckCardFailure = null
         archivedDeckCards.clear()
+        setDeckCardDoneFailure = null
+        deckDoneStack = null
+        doneDeckCardChanges.clear()
+        deleteDeckCardFailure = null
+        deletedDeckCards.clear()
         deckCardListRequests.clear()
         nextDeckCardId = 500L
         sharingPolicy = NoteSharingPolicy(linkSharingEnabled = true)

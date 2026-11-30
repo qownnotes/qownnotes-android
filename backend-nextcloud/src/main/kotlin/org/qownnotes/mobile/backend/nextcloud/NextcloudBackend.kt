@@ -32,6 +32,7 @@ import org.qownnotes.mobile.core.BackendException
 import org.qownnotes.mobile.core.DeckBoard
 import org.qownnotes.mobile.core.DeckCard
 import org.qownnotes.mobile.core.DeckCardDetails
+import org.qownnotes.mobile.core.DeckCardDoneResult
 import org.qownnotes.mobile.core.DeckCardDraft
 import org.qownnotes.mobile.core.DeckCardLink
 import org.qownnotes.mobile.core.DeckStackTarget
@@ -387,6 +388,28 @@ class NextcloudBackend(context: Context) :
         withContext(Dispatchers.IO) {
             try {
                 withDeckApi(account) { archiveDeckCardWithApi(it, original) }
+            } catch (error: Throwable) {
+                throw error.asBackendException()
+            }
+        }
+
+    override suspend fun setDeckCardDone(
+        account: Account,
+        original: DeckCardDetails,
+        draft: DeckCardDraft,
+        done: Boolean
+    ): DeckCardDoneResult = withContext(Dispatchers.IO) {
+        try {
+            withDeckApi(account) { setDeckCardDoneWithApi(it, original, draft, done) }
+        } catch (error: Throwable) {
+            throw error.asBackendException()
+        }
+    }
+
+    override suspend fun deleteDeckCard(account: Account, original: DeckCardDetails) =
+        withContext(Dispatchers.IO) {
+            try {
+                withDeckApi(account) { deleteDeckCardWithApi(it, original) }
             } catch (error: Throwable) {
                 throw error.asBackendException()
             }

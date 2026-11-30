@@ -46,6 +46,7 @@ import org.qownnotes.mobile.core.BackendCapabilities
 import org.qownnotes.mobile.core.BackendException
 import org.qownnotes.mobile.core.DeckBoard
 import org.qownnotes.mobile.core.DeckCardDetails
+import org.qownnotes.mobile.core.DeckCardDoneResult
 import org.qownnotes.mobile.core.DeckCardDraft
 import org.qownnotes.mobile.core.DeckCardLink
 import org.qownnotes.mobile.core.DeckStackTarget
@@ -2024,6 +2025,21 @@ class ApplicationComponent(
     suspend fun archiveDeckCard(accountId: String, original: DeckCardDetails) {
         val account = accountRepository.get(accountId) ?: error("The account no longer exists")
         requireDeckBackend().archiveDeckCard(account, original)
+    }
+
+    suspend fun setDeckCardDone(
+        accountId: String,
+        original: DeckCardDetails,
+        draft: DeckCardDraft,
+        done: Boolean
+    ): DeckCardDoneResult {
+        val account = accountRepository.get(accountId) ?: error("The account no longer exists")
+        return requireDeckBackend().setDeckCardDone(account, original, draft, done)
+    }
+
+    suspend fun deleteDeckCard(accountId: String, original: DeckCardDetails) {
+        val account = accountRepository.get(accountId) ?: error("The account no longer exists")
+        requireDeckBackend().deleteDeckCard(account, original)
     }
 
     suspend fun updateDeckCard(

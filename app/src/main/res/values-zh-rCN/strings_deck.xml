@@ -25,4 +25,20 @@
     <string name="deck_refresh">刷新</string>
     <string name="deck_archive_card">归档卡片</string>
     <string name="deck_archive_confirm">归档此卡片？笔记中的链接将保留。卡片未保存的更改不会被保存。</string>
+    <string name="deck_done">已完成</string>
+    <string name="deck_mark_done">标记为已完成</string>
+    <string name="deck_mark_done_hint">卡片编辑也会一并保存</string>
+    <string name="deck_done_since">完成于 · %1$s</string>
+    <string name="deck_done_just_now">刚刚完成</string>
+    <string name="deck_reopen">重新打开</string>
+    <string name="deck_card_marked_done">已标记为完成</string>
+    <string name="deck_card_moved_to">已移至“%1$s”</string>
+    <string name="deck_card_moved_hint">已标记为完成。Deck 会将已完成的卡片移至其看板的完成列表。</string>
+    <string name="deck_card_marked_not_done">已标记为未完成</string>
+    <string name="deck_archive">归档</string>
+    <string name="deck_delete">删除</string>
+    <string name="deck_delete_card">删除卡片</string>
+    <string name="deck_delete_card_question">删除卡片？</string>
+    <string name="deck_delete_confirm">Deck 会将卡片移至回收站，可从中恢复。笔记中的链接将保留。未保存的卡片编辑不会被保存。</string>
+    <string name="deck_card_deleted">卡片已删除</string>
 </resources>

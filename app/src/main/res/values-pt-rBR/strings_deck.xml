@@ -25,4 +25,20 @@
     <string name="deck_refresh">Atualizar</string>
     <string name="deck_archive_card">Arquivar cartão</string>
     <string name="deck_archive_confirm">Arquivar este cartão? O link na nota será mantido. As alterações não salvas do cartão não serão salvas.</string>
+    <string name="deck_done">Concluído</string>
+    <string name="deck_mark_done">Marcar como concluído</string>
+    <string name="deck_mark_done_hint">As alterações do cartão também são salvas</string>
+    <string name="deck_done_since">Concluído · %1$s</string>
+    <string name="deck_done_just_now">Concluído agora mesmo</string>
+    <string name="deck_reopen">Reabrir</string>
+    <string name="deck_card_marked_done">Marcado como concluído</string>
+    <string name="deck_card_moved_to">Movido para “%1$s”</string>
+    <string name="deck_card_moved_hint">Marcado como concluído. O Deck move os cartões concluídos para a lista de concluídos do quadro.</string>
+    <string name="deck_card_marked_not_done">Marcado como não concluído</string>
+    <string name="deck_archive">Arquivar</string>
+    <string name="deck_delete">Excluir</string>
+    <string name="deck_delete_card">Excluir cartão</string>
+    <string name="deck_delete_card_question">Excluir cartão?</string>
+    <string name="deck_delete_confirm">O Deck move o cartão para a lixeira, de onde pode ser restaurado. O link na nota será mantido. As alterações não salvas do cartão não serão salvas.</string>
+    <string name="deck_card_deleted">Cartão excluído</string>
 </resources>

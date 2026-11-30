@@ -25,4 +25,20 @@
     <string name="deck_refresh">Actualizar</string>
     <string name="deck_archive_card">Archivar tarjeta</string>
     <string name="deck_archive_confirm">¿Archivar esta tarjeta? Se conservará el enlace en la nota. No se guardarán los cambios sin guardar de la tarjeta.</string>
+    <string name="deck_done">Hecha</string>
+    <string name="deck_mark_done">Marcar como hecha</string>
+    <string name="deck_mark_done_hint">También se guardan los cambios de la tarjeta</string>
+    <string name="deck_done_since">Completada · %1$s</string>
+    <string name="deck_done_just_now">Completada ahora mismo</string>
+    <string name="deck_reopen">Reabrir</string>
+    <string name="deck_card_marked_done">Marcada como hecha</string>
+    <string name="deck_card_moved_to">Movida a «%1$s»</string>
+    <string name="deck_card_moved_hint">Marcada como hecha. Deck mueve las tarjetas hechas a la lista de hechas de su tablero.</string>
+    <string name="deck_card_marked_not_done">Marcada como no hecha</string>
+    <string name="deck_archive">Archivar</string>
+    <string name="deck_delete">Eliminar</string>
+    <string name="deck_delete_card">Eliminar tarjeta</string>
+    <string name="deck_delete_card_question">¿Eliminar tarjeta?</string>
+    <string name="deck_delete_confirm">Deck mueve la tarjeta a su papelera, desde donde se puede restaurar. Se conservará el enlace en la nota. No se guardarán los cambios sin guardar de la tarjeta.</string>
+    <string name="deck_card_deleted">Tarjeta eliminada</string>
 </resources>

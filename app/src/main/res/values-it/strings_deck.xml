@@ -25,4 +25,20 @@
     <string name="deck_refresh">Aggiorna</string>
     <string name="deck_archive_card">Archivia scheda</string>
     <string name="deck_archive_confirm">Archiviare questa scheda? Il collegamento nella nota sarà conservato. Le modifiche non salvate della scheda non verranno salvate.</string>
+    <string name="deck_done">Completata</string>
+    <string name="deck_mark_done">Segna come completata</string>
+    <string name="deck_mark_done_hint">Anche le modifiche alla scheda vengono salvate</string>
+    <string name="deck_done_since">Completata · %1$s</string>
+    <string name="deck_done_just_now">Completata proprio ora</string>
+    <string name="deck_reopen">Riapri</string>
+    <string name="deck_card_marked_done">Segnata come completata</string>
+    <string name="deck_card_moved_to">Spostata in «%1$s»</string>
+    <string name="deck_card_moved_hint">Segnata come completata. Deck sposta le schede completate nell’elenco delle completate della loro bacheca.</string>
+    <string name="deck_card_marked_not_done">Segnata come non completata</string>
+    <string name="deck_archive">Archivia</string>
+    <string name="deck_delete">Elimina</string>
+    <string name="deck_delete_card">Elimina scheda</string>
+    <string name="deck_delete_card_question">Eliminare la scheda?</string>
+    <string name="deck_delete_confirm">Deck sposta la scheda nel cestino, da cui può essere ripristinata. Il collegamento nella nota verrà mantenuto. Le modifiche non salvate alla scheda non verranno salvate.</string>
+    <string name="deck_card_deleted">Scheda eliminata</string>
 </resources>

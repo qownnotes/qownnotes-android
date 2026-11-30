@@ -25,4 +25,20 @@
     <string name="deck_refresh">Odśwież</string>
     <string name="deck_archive_card">Archiwizuj kartę</string>
     <string name="deck_archive_confirm">Zarchiwizować tę kartę? Odnośnik w notatce zostanie zachowany. Niezapisane zmiany karty nie zostaną zapisane.</string>
+    <string name="deck_done">Ukończona</string>
+    <string name="deck_mark_done">Oznacz jako ukończoną</string>
+    <string name="deck_mark_done_hint">Zmiany w karcie również zostaną zapisane</string>
+    <string name="deck_done_since">Ukończono · %1$s</string>
+    <string name="deck_done_just_now">Ukończono przed chwilą</string>
+    <string name="deck_reopen">Otwórz ponownie</string>
+    <string name="deck_card_marked_done">Oznaczono jako ukończoną</string>
+    <string name="deck_card_moved_to">Przeniesiono do „%1$s”</string>
+    <string name="deck_card_moved_hint">Oznaczono jako ukończoną. Deck przenosi ukończone karty do listy ukończonych na ich tablicy.</string>
+    <string name="deck_card_marked_not_done">Oznaczono jako nieukończoną</string>
+    <string name="deck_archive">Archiwizuj</string>
+    <string name="deck_delete">Usuń</string>
+    <string name="deck_delete_card">Usuń kartę</string>
+    <string name="deck_delete_card_question">Usunąć kartę?</string>
+    <string name="deck_delete_confirm">Deck przenosi kartę do kosza, z którego można ją przywrócić. Link w notatce zostanie zachowany. Niezapisane zmiany karty nie zostaną zapisane.</string>
+    <string name="deck_card_deleted">Karta usunięta</string>
 </resources>

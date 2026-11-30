@@ -393,6 +393,135 @@ class DeckApiMockServerTest {
         assertTrue(body["done"].isJsonNull)
     }
 
+    @Test
+    fun markingDoneSavesTheDraftAndMovesTheCardToTheBoardsDoneList() {
+        val openCard = fullCard.replace("\"archived\":false", "\"archived\":false,\"done\":null")
+        val doneCard = fullCard.replace("\"archived\":false", "\"archived\":false,\"done\":$DONE")
+        enqueueCardLoad(card = openCard)
+        val original = loadDeckCardWithApi(deckApi, DeckCardLink(2, 42))
+        repeat(3) { server.takeRequest() }
+        enqueueCardLoad(card = openCard)
+        server.enqueue(jsonResponse(doneCard))
+        server.enqueue(
+            jsonResponse(
+                """[{"id":11,"title":"Inbox","isDoneColumn":false},
+                {"id":13,"title":"Old done","deletedAt":100,"isDoneColumn":true},
+                {"id":12,"title":"Done","isDoneColumn":true}]"""
+            )
+        )
+        server.enqueue(jsonResponse("""[{"id":42,"stackId":12}]"""))
+        server.enqueue(jsonResponse("""{"id":2,"permissions":{"PERMISSION_EDIT":true}}"""))
+        server.enqueue(jsonResponse("""[{"id":12,"cards":[{"id":42}]}]"""))
+        server.enqueue(jsonResponse(doneCard.replace("\"stackId\":11", "\"stackId\":12")))
+
+        val result = setDeckCardDoneWithApi(
+            deckApi,
+            original,
+            DeckCardDraft("Called Alice", "Report"),
+            done = true,
+            now = java.time.Instant.parse("2026-11-30T12:34:56.789Z")
+        )
+
+        assertEquals(DeckStack(12, "Done"), result.movedTo)
+        assertEquals(12L, result.card.stackId)
+        assertTrue(result.card.isDone)
+        repeat(3) { server.takeRequest() }
+        val update = server.takeRequest()
+        assertEquals("PUT", update.method)
+        assertEquals("/index.php/apps/deck/api/v1.1/boards/2/stacks/11/cards/42", update.path)
+        val body = JsonParser.parseString(update.body.readUtf8()).asJsonObject
+        assertEquals("Called Alice", body["title"].asString)
+        assertEquals("2026-11-30T12:34:56Z", body["done"].asString)
+        assertEquals("/index.php/apps/deck/api/v1.1/boards/2/stacks", server.takeRequest().path)
+        val move = server.takeRequest()
+        assertEquals("PUT", move.method)
+        assertEquals(
+            "/index.php/apps/deck/api/v1.1/boards/2/stacks/12/cards/42/reorder",
+            move.path
+        )
+        val moveBody = JsonParser.parseString(move.body.readUtf8()).asJsonObject
+        assertEquals(12, moveBody["stackId"].asInt)
+        assertEquals(0, moveBody["order"].asInt)
+    }
+
+    @Test
+    fun markingDoneWithoutADoneListAndMarkingNotDoneDoNotMoveTheCard() {
+        val openCard = fullCard.replace("\"archived\":false", "\"archived\":false,\"done\":null")
+        val doneCard = fullCard.replace("\"archived\":false", "\"archived\":false,\"done\":$DONE")
+        enqueueCardLoad(card = openCard)
+        val open = loadDeckCardWithApi(deckApi, DeckCardLink(2, 42))
+        enqueueCardLoad(card = openCard)
+        server.enqueue(jsonResponse(doneCard))
+        server.enqueue(jsonResponse("""[{"id":11,"title":"Inbox"},{"id":12,"title":"Done"}]"""))
+        enqueueCardLoad(etag = "after-done", card = doneCard)
+        val done = setDeckCardDoneWithApi(deckApi, open, DeckCardDraft("Call Alice"), true)
+        assertNull(done.movedTo)
+        assertEquals(11L, done.card.stackId)
+        // The returned card is reloaded, so that the open editor can keep saving changes.
+        assertEquals("after-done", done.card.etag)
+        assertEquals(11, server.requestCount)
+
+        enqueueCardLoad(card = doneCard)
+        val reloaded = loadDeckCardWithApi(deckApi, DeckCardLink(2, 42))
+        enqueueCardLoad(card = doneCard)
+        server.enqueue(jsonResponse(openCard))
+        enqueueCardLoad(card = openCard)
+        val undone = setDeckCardDoneWithApi(deckApi, reloaded, DeckCardDraft("Call Alice"), false)
+        assertNull(undone.movedTo)
+        assertTrue(!undone.card.isDone)
+        assertEquals(21, server.requestCount)
+        repeat(17) { server.takeRequest() }
+        val body = JsonParser.parseString(server.takeRequest().body.readUtf8()).asJsonObject
+        assertTrue(body["done"].isJsonNull)
+    }
+
+    @Test
+    fun markingDoneOnDeckWithoutDoneSupportStopsBeforeWriting() {
+        enqueueCardLoad()
+        val original = loadDeckCardWithApi(deckApi, DeckCardLink(2, 42))
+        assertTrue(!original.doneSupported)
+        enqueueCardLoad()
+        assertThrows(BackendException.FeatureUnavailable::class.java) {
+            setDeckCardDoneWithApi(deckApi, original, DeckCardDraft("Call Alice"), true)
+        }
+        assertEquals(6, server.requestCount)
+    }
+
+    @Test
+    fun deletingUsesTheRestEndpointChecksTheSnapshotAndIsIdempotent() {
+        enqueueCardLoad()
+        val original = loadDeckCardWithApi(deckApi, DeckCardLink(2, 42))
+        repeat(3) { server.takeRequest() }
+        enqueueCardLoad()
+        server.enqueue(jsonResponse(fullCard.replace("\"title\":", "\"deletedAt\":100,\"title\":")))
+        deleteDeckCardWithApi(deckApi, original)
+        repeat(3) { server.takeRequest() }
+        val request = server.takeRequest()
+        assertEquals("DELETE", request.method)
+        assertEquals("/index.php/apps/deck/api/v1.1/boards/2/stacks/11/cards/42", request.path)
+
+        enqueueCardLoad()
+        server.enqueue(MockResponse().setResponseCode(HttpURLConnection.HTTP_NOT_FOUND))
+        deleteDeckCardWithApi(deckApi, original)
+
+        // A card that is already gone is not looked up any further.
+        server.enqueue(jsonResponse("""{"id":2}"""))
+        server.enqueue(jsonResponse("[]"))
+        server.enqueue(jsonResponse("[]"))
+        deleteDeckCardWithApi(deckApi, original)
+        assertEquals(14, server.requestCount)
+
+        enqueueCardLoad("new-etag")
+        assertThrows(BackendException.Conflict::class.java) {
+            deleteDeckCardWithApi(deckApi, original)
+        }
+        enqueueCardLoad()
+        server.enqueue(MockResponse().setResponseCode(HttpURLConnection.HTTP_FORBIDDEN))
+        assertThrows(BackendException.Permission::class.java) {
+            deleteDeckCardWithApi(deckApi, original)
+        }
+    }
+
     private val fullCard = """{"id":42,"stackId":11,"title":"Call Alice","description":"Report",
         "owner":"alice","order":7,"type":"plain","archived":false,
         "duedate":"2026-09-21T14:13:20Z","startdate":"2026-09-20T10:00:00Z"}

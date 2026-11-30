@@ -3,6 +3,7 @@ package org.qownnotes.mobile
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +21,7 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.ViewKanban
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -405,13 +407,23 @@ private fun DeckCardListItem(card: DeckCardDetails, onOpen: () -> Unit, onInsert
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                if (card.dueAtEpochSeconds != null || card.archived) {
-                    Row(
+                if (card.dueAtEpochSeconds != null || card.archived || card.isDone) {
+                    FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier.padding(top = 4.dp)
                     ) {
+                        if (card.isDone) {
+                            DeckBadge(
+                                icon = Icons.Filled.TaskAlt,
+                                text = stringResource(R.string.deck_done),
+                                container = MaterialTheme.colorScheme.primaryContainer,
+                                content = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
                         card.dueAtEpochSeconds?.let { dueAt ->
-                            val overdue = !card.archived && dueAt < Instant.now().epochSecond
+                            val overdue = !card.archived && !card.isDone &&
+                                dueAt < Instant.now().epochSecond
                             val date = Instant.ofEpochSecond(dueAt)
                                 .atZone(ZoneId.systemDefault())
                                 .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))
@@ -462,8 +474,19 @@ private fun DeckCardListItem(card: DeckCardDetails, onOpen: () -> Unit, onInsert
 }
 
 @Composable
-internal fun DeckBadge(icon: ImageVector, text: String, container: Color, content: Color) {
-    Surface(color = container, contentColor = content, shape = MaterialTheme.shapes.small) {
+internal fun DeckBadge(
+    icon: ImageVector,
+    text: String,
+    container: Color,
+    content: Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        color = container,
+        contentColor = content,
+        shape = MaterialTheme.shapes.small,
+        modifier = modifier
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),

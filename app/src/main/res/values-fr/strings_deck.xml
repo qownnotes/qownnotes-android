@@ -25,4 +25,20 @@
     <string name="deck_refresh">Actualiser</string>
     <string name="deck_archive_card">Archiver la carte</string>
     <string name="deck_archive_confirm">Archiver cette carte ? Le lien dans la note sera conservé. Les modifications non enregistrées de la carte ne seront pas sauvegardées.</string>
+    <string name="deck_done">Terminée</string>
+    <string name="deck_mark_done">Marquer comme terminée</string>
+    <string name="deck_mark_done_hint">Vos modifications de la carte sont aussi enregistrées</string>
+    <string name="deck_done_since">Terminée · %1$s</string>
+    <string name="deck_done_just_now">Terminée à l’instant</string>
+    <string name="deck_reopen">Rouvrir</string>
+    <string name="deck_card_marked_done">Marquée comme terminée</string>
+    <string name="deck_card_moved_to">Déplacée dans « %1$s »</string>
+    <string name="deck_card_moved_hint">Marquée comme terminée. Deck déplace les cartes terminées dans la liste des cartes terminées de leur tableau.</string>
+    <string name="deck_card_marked_not_done">Marquée comme non terminée</string>
+    <string name="deck_archive">Archiver</string>
+    <string name="deck_delete">Supprimer</string>
+    <string name="deck_delete_card">Supprimer la carte</string>
+    <string name="deck_delete_card_question">Supprimer la carte ?</string>
+    <string name="deck_delete_confirm">Deck place la carte dans sa corbeille, d’où elle peut être restaurée. Le lien dans la note est conservé. Les modifications non enregistrées de la carte ne seront pas enregistrées.</string>
+    <string name="deck_card_deleted">Carte supprimée</string>
 </resources>

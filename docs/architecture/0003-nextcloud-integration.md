@@ -51,6 +51,11 @@ The Deck browser loads readable boards and list-scoped cards, optionally merging
 from that same list. It opens the shared card editor with a fresh server snapshot. Archiving uses
 the REST archive endpoint after the same snapshot check and explicit confirmation, and never
 modifies note content. Existing card links enter the ordinary editor insertion/undo path.
+Marking a card as done uses the REST update endpoint with a `done` date and then, mirroring Deck's
+own done action, the REST reorder endpoint to move the card to the board's done list. Updates
+always send the current `done` value where Deck reports it, because Deck clears it when omitted.
+Deleting uses the REST delete endpoint, which moves the card to Deck's trash; both actions use the
+same snapshot check and never modify note content.
 Deck data is
 not cached in Room and Deck requests never read or write notes; only the card link inserted into
 the note's Markdown enters the normal note-write path.
