@@ -84,12 +84,13 @@ jobs:
             else
               status=$?
             fi
-            # A fresh Gradle invocation can recover a repository disabled by HTTP 429.
-            if [[ "$attempt" == 3 ]] || ! grep -Fq 'Received status code 429 from server' "$log"; then
+            # Gradle can omit the HTTP error when plugin resolution fails during configuration.
+            if [[ "$attempt" == 3 ]] || ! grep -Eq \
+              'Received status code 429 from server|Plugin Repositories \(could not resolve plugin artifact' "$log"; then
               exit "$status"
             fi
             delay=$((30 * attempt))
-            echo "::warning::Dependency download was rate-limited (HTTP 429); retrying in ${delay}s."
+            echo "::warning::Dependency or plugin resolution failed; retrying in ${delay}s."
             sleep "$delay"
           done
       - name: Run Android device tests

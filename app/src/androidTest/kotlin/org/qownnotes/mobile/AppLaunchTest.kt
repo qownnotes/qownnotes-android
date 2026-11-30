@@ -3961,37 +3961,48 @@ class AppLaunchTest {
 
     @Test
     fun draggingATaskHandleMovesTheTaskWithItsNestedItems() {
-        importAccount(
-            "alice",
-            "Checklist",
-            "etag-1",
-            10,
-            "- [ ] One\n  - [x] One child\n- [ ] Two\n- [ ] Three\n"
-        )
+        val content = "- [ ] One\n  - [x] One child\n- [ ] Two\n- [ ] Three\n\nAfter the list\n"
+        importAccount("alice", "Checklist", "etag-1", 10, content)
+        application.fakeSyncScheduler.pause()
         composeRule.onNodeWithText("Checklist").performClick()
         composeRule.waitForTag("markdown-view")
-        composeRule.waitForIdle()
-        fun handleOf(task: String, linesBelow: Float = 0f) = CoordinatesProvider { view ->
+        // The AndroidView tag can exist before Markwon has laid out the task handle strip.
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.runOnIdle {
+                val view = composeRule.activity.findViewById<TextView>(R.id.markdown_view)
+                view != null && view.paddingEnd > 0 && view.layout != null &&
+                    !view.isLayoutRequested
+            }
+        }
+        fun atHandleX(text: String) = CoordinatesProvider { view ->
             val textView = view as TextView
             val layout = textView.layout
             val location = IntArray(2).also(view::getLocationOnScreen)
-            val line = layout.getLineForOffset(textView.text.indexOf(task))
-            val height = layout.getLineBottom(line) - layout.getLineTop(line)
+            val line = layout.getLineForOffset(textView.text.indexOf(text))
             floatArrayOf(
                 location[0] + view.width - textView.paddingEnd / 2f,
                 location[1] + textView.totalPaddingTop + layout.getLineTop(line) +
-                    height * (0.5f + linesBelow)
+                    (layout.getLineBottom(line) - layout.getLineTop(line)) / 2f
             )
         }
 
         onView(withId(R.id.markdown_view)).perform(
-            GeneralSwipeAction(Swipe.SLOW, handleOf("One"), handleOf("Three", 1f), Press.FINGER)
+            // Drop below the final task while still inside the TextView.
+            GeneralSwipeAction(
+                Swipe.SLOW,
+                atHandleX("One"),
+                atHandleX("After the list"),
+                Press.FINGER
+            )
         )
 
         composeRule.waitUntil(timeoutMillis = 10_000) {
-            noteContents("alice").single() ==
-                "- [ ] Two\n- [ ] Three\n- [ ] One\n  - [x] One child\n"
+            noteContents("alice").single() != content
         }
+        assertEquals(
+            listOf("- [ ] Two\n- [ ] Three\n- [ ] One\n  - [x] One child\n\nAfter the list\n"),
+            noteContents("alice")
+        )
     }
 
     @Test
