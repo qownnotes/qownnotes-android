@@ -8,6 +8,8 @@ zero-based increasing release counter within the month. See [the release guide](
 
 ## [Unreleased]
 
+## [26.11.5] - 2026-11-30
+
 ### Added
 
 - Rename, share, and duplicate notes right from the note list. Long-press a note to select it, then
@@ -859,7 +861,8 @@ zero-based increasing release counter within the month. See [the release guide](
   `QOwnNotes Dev`.
 - JVM, MockWebServer, Room, Markdown widget, Compose, migration, and Android device test coverage.
 
-[Unreleased]: https://github.com/qownnotes/qownnotes-android/compare/v26.11.4...HEAD
+[Unreleased]: https://github.com/qownnotes/qownnotes-android/compare/v26.11.5...HEAD
+[26.11.5]: https://github.com/qownnotes/qownnotes-android/compare/v26.11.4...v26.11.5
 [26.11.4]: https://github.com/qownnotes/qownnotes-android/compare/v26.11.3...v26.11.4
 [26.11.3]: https://github.com/qownnotes/qownnotes-android/compare/v26.11.2...v26.11.3
 [26.11.2]: https://github.com/qownnotes/qownnotes-android/compare/v26.11.1...v26.11.2

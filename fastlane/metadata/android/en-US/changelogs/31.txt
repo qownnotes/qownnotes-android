@@ -1,0 +1,3 @@
+• Rename, share, and duplicate notes from the note list.
+• Create, rename, and delete subfolders, or pick a subfolder when naming a new note.
+• Mark Nextcloud Deck cards as done, reopen them, or move them to the trash from the card editor. Saving a done card now keeps it done.
