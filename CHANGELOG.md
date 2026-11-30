@@ -25,6 +25,10 @@ zero-based increasing release counter within the month. See [the release guide](
   tap it to pick another one or create a new one
   ([#34](https://github.com/qownnotes/qownnotes-android/issues/34)).
 
+### Fixed
+
+- Saving a Nextcloud Deck card that is marked as done no longer marks it as not done again.
+
 ## [26.11.4] - 2026-11-24
 
 ### Added

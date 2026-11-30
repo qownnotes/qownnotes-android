@@ -484,7 +484,8 @@ private val deckCardSnapshotSaver = listSaver<DeckCardDetails?, Any>(
             listOf(
                 card.id, card.boardId, card.stackId, card.title, card.description,
                 card.dueAtEpochSeconds ?: Long.MIN_VALUE, card.owner, card.order, card.type,
-                card.archived, card.startDate.orEmpty(), card.etag.orEmpty(), card.editable
+                card.archived, card.startDate.orEmpty(), card.etag.orEmpty(), card.editable,
+                card.done.orEmpty(), card.doneSupported
             )
         }
     },
@@ -498,7 +499,8 @@ private val deckCardSnapshotSaver = listSaver<DeckCardDetails?, Any>(
                 (values[5] as Long).takeUnless { it == Long.MIN_VALUE },
                 values[6] as String, values[7] as Int, values[8] as String,
                 values[9] as Boolean, (values[10] as String).ifEmpty { null },
-                (values[11] as String).ifEmpty { null }, values[12] as Boolean
+                (values[11] as String).ifEmpty { null }, values[12] as Boolean,
+                (values[13] as String).ifEmpty { null }, values[14] as Boolean
             )
         }
     }

@@ -136,6 +136,13 @@ internal fun updateDeckCardWithApi(
             current.startDate?.let { com.google.gson.JsonPrimitive(it) }
                 ?: JsonNull.INSTANCE
         )
+        // Deck clears the done state of cards updated without it. Older versions do not know it.
+        if (current.doneSupported) {
+            add(
+                "done",
+                current.done?.let { com.google.gson.JsonPrimitive(it) } ?: JsonNull.INSTANCE
+            )
+        }
     }
     // Deck Gson uses serializeNulls for both standard Retrofit and SSO, which serializes @Body
     // values directly through Gson. RequestBody would be serialized as an object by SSO.
@@ -181,7 +188,10 @@ private fun DeckCardDto.details(
         archived = archived,
         startDate = startdate,
         etag = etag ?: this.etag,
-        editable = editable
+        editable = editable,
+        // Deck versions with done support always include the property, `null` while not done.
+        done = done?.takeIf { it.isJsonPrimitive }?.asString,
+        doneSupported = done != null
     )
 }
 
@@ -385,7 +395,9 @@ internal data class DeckCardDto(
     val type: String? = null,
     val archived: Boolean = false,
     val deletedAt: Long = 0,
-    @SerializedName("ETag") val etag: String? = null
+    @SerializedName("ETag") val etag: String? = null,
+    /** Missing on Deck versions without done support, and JSON `null` while not done. */
+    val done: JsonElement? = null
 )
 
 internal const val DECK_API_VERSION = "1.1"

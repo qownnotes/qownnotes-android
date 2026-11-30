@@ -363,15 +363,49 @@ class DeckApiMockServerTest {
         assertEquals(10, server.requestCount)
     }
 
+    @Test
+    fun updatingKeepsTheDoneStateBecauseDeckClearsItWhenOmitted() {
+        val doneCard = fullCard.replace("\"archived\":false", "\"archived\":false,\"done\":$DONE")
+        enqueueCardLoad(card = doneCard)
+        val original = loadDeckCardWithApi(deckApi, DeckCardLink(2, 42))
+        assertEquals("2026-11-30T09:15:00+00:00", original.done)
+        assertTrue(original.doneSupported)
+        repeat(3) { server.takeRequest() }
+        enqueueCardLoad(card = doneCard)
+        server.enqueue(jsonResponse(doneCard))
+        updateDeckCardWithApi(deckApi, original, DeckCardDraft("Edited"))
+        repeat(3) { server.takeRequest() }
+        var body = JsonParser.parseString(server.takeRequest().body.readUtf8()).asJsonObject
+        assertEquals("2026-11-30T09:15:00+00:00", body["done"].asString)
+
+        val openCard = fullCard.replace("\"archived\":false", "\"archived\":false,\"done\":null")
+        enqueueCardLoad(card = openCard)
+        val open = loadDeckCardWithApi(deckApi, DeckCardLink(2, 42))
+        assertNull(open.done)
+        assertTrue(open.doneSupported)
+        repeat(3) { server.takeRequest() }
+        enqueueCardLoad(card = openCard)
+        server.enqueue(jsonResponse(openCard))
+        updateDeckCardWithApi(deckApi, open, DeckCardDraft("Edited"))
+        repeat(3) { server.takeRequest() }
+        body = JsonParser.parseString(server.takeRequest().body.readUtf8()).asJsonObject
+        assertTrue(body.has("done"))
+        assertTrue(body["done"].isJsonNull)
+    }
+
     private val fullCard = """{"id":42,"stackId":11,"title":"Call Alice","description":"Report",
         "owner":"alice","order":7,"type":"plain","archived":false,
         "duedate":"2026-09-21T14:13:20Z","startdate":"2026-09-20T10:00:00Z"}
     """.trimIndent()
 
-    private fun enqueueCardLoad(etag: String = "card-etag") {
+    private fun enqueueCardLoad(etag: String = "card-etag", card: String = fullCard) {
         server.enqueue(jsonResponse("""{"id":2,"permissions":{"PERMISSION_EDIT":true}}"""))
         server.enqueue(jsonResponse("""[{"id":11,"cards":[{"id":42}]}]"""))
-        server.enqueue(jsonResponse(fullCard).setHeader("ETag", etag))
+        server.enqueue(jsonResponse(card).setHeader("ETag", etag))
+    }
+
+    private companion object {
+        const val DONE = "\"2026-11-30T09:15:00+00:00\""
     }
 
     @Test

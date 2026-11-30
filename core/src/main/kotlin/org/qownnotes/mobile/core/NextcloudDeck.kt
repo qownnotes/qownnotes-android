@@ -38,8 +38,14 @@ data class DeckCardDetails(
     val archived: Boolean,
     val startDate: String? = null,
     val etag: String? = null,
-    val editable: Boolean = false
-)
+    val editable: Boolean = false,
+    /** When the card was marked as done, as the server's ISO-8601 value, or `null`. */
+    val done: String? = null,
+    /** Whether the server's Deck version reports and accepts the done state of cards. */
+    val doneSupported: Boolean = false
+) {
+    val isDone: Boolean get() = done != null
+}
 
 /** Optional Nextcloud Deck access for linking notes to cards. */
 interface NoteDeckBackend {
