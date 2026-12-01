@@ -41,7 +41,7 @@ jobs:
             exit 1
           fi
       - uses: actions/checkout@v5
-      - uses: cachix/install-nix-action@v31
+      - uses: cachix/install-nix-action@v32
       - uses: cachix/cachix-action@v16
         with:
           name: devenv
