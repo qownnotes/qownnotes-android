@@ -24,6 +24,20 @@
     <string name="local_folder_delete_note_message">A nota desaparecerá da lista agora. O arquivo dela passa da pasta para a lixeira deste app, onde pode ser restaurado.</string>
     <string name="local_folder_delete_notes_message">As notas desaparecerão da lista agora. Os arquivos delas passam da pasta para a lixeira deste app, onde podem ser restaurados.</string>
     <string name="local_folder_trash_empty">A lixeira está vazia.</string>
+    <string name="local_folder_trash_empty_action">Esvaziar lixeira</string>
+    <plurals name="local_folder_trash_count">
+        <item quantity="one">%d nota na lixeira</item>
+        <item quantity="other">%d notas na lixeira</item>
+    </plurals>
+    <string name="local_folder_trash_purge_title">Esvaziar esta lixeira?</string>
+    <plurals name="local_folder_trash_purge_message">
+        <item quantity="one">Excluir permanentemente %d nota da lixeira desta pasta? Esta ação não pode ser desfeita.</item>
+        <item quantity="other">Excluir permanentemente todas as %d notas da lixeira desta pasta, incluindo as que não aparecem na busca? Esta ação não pode ser desfeita.</item>
+    </plurals>
+    <string name="local_folder_trash_purge_scope">Apenas a lixeira deste dispositivo será esvaziada. As notas que ainda estão na pasta não serão alteradas.</string>
+    <string name="local_folder_trash_purge_action">Excluir permanentemente</string>
+    <string name="local_folder_trash_purge_progress">Esvaziando a lixeira…</string>
+    <string name="local_folder_trash_purge_failed">Não foi possível esvaziar toda a lixeira. Abra a lixeira novamente para ver o que restou e tente outra vez.</string>
     <string name="local_folder_trash_restore_message">O arquivo da nota será restaurado na pasta dele.</string>
 
     <string name="local_folder_conflict_message">O arquivo da nota mudou na pasta depois da sua edição local, por exemplo pelo Syncthing. Carregue a versão da pasta ou preserve primeiro sua versão local como uma nova nota.</string>

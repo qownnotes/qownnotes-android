@@ -24,6 +24,20 @@
     <string name="local_folder_delete_note_message">La nota scompare subito dall\'elenco. Il suo file viene spostato dalla cartella al cestino di questa app, da cui può essere ripristinato.</string>
     <string name="local_folder_delete_notes_message">Le note scompaiono subito dall\'elenco. I loro file vengono spostati dalla cartella al cestino di questa app, da cui possono essere ripristinati.</string>
     <string name="local_folder_trash_empty">Il cestino è vuoto.</string>
+    <string name="local_folder_trash_empty_action">Svuota cestino</string>
+    <plurals name="local_folder_trash_count">
+        <item quantity="one">%d nota nel cestino</item>
+        <item quantity="other">%d note nel cestino</item>
+    </plurals>
+    <string name="local_folder_trash_purge_title">Svuotare questo cestino?</string>
+    <plurals name="local_folder_trash_purge_message">
+        <item quantity="one">Eliminare definitivamente %d nota dal cestino di questa cartella? Questa azione non può essere annullata.</item>
+        <item quantity="other">Eliminare definitivamente tutte le %d note dal cestino di questa cartella, comprese quelle non mostrate dalla ricerca? Questa azione non può essere annullata.</item>
+    </plurals>
+    <string name="local_folder_trash_purge_scope">Verrà svuotato solo il cestino di questo dispositivo. Le note ancora presenti nella cartella non verranno modificate.</string>
+    <string name="local_folder_trash_purge_action">Elimina definitivamente</string>
+    <string name="local_folder_trash_purge_progress">Svuotamento del cestino…</string>
+    <string name="local_folder_trash_purge_failed">Impossibile svuotare completamente il cestino. Riaprilo per vedere cosa è rimasto e riprova.</string>
     <string name="local_folder_trash_restore_message">Il file della nota verrà ripristinato nella sua cartella.</string>
 
     <string name="local_folder_conflict_message">Il file della nota è cambiato nella cartella dopo la tua modifica locale, ad esempio tramite Syncthing. Carica la versione della cartella o conserva prima la tua versione locale come nuova nota.</string>

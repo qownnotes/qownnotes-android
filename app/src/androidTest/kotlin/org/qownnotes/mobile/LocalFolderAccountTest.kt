@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
 import kotlinx.coroutines.flow.first
@@ -158,6 +159,40 @@ class LocalFolderAccountTest {
 
         assertEquals("# Shopping", read("Shopping.md"))
         composeRule.waitForText("Shopping")
+    }
+
+    @Test
+    fun emptyTrashConfirmsAllLocalEntriesEvenDuringSearch() {
+        write("Shopping.md", "# Shopping")
+        write("Projects/Plan.md", "# Plan")
+        write("Keep.md", "# Keep")
+        val account = addFolder()
+        composeRule.waitUntil(10_000) { runBlocking { notes(account).size == 3 } }
+        val toDelete = runBlocking { notes(account).filterNot { it.title == "Keep" } }
+        assertEquals(2, toDelete.size)
+        runBlocking { component.moveNotesToTrash(account.id, toDelete.map { it.localId }) }
+        composeRule.waitUntil(10_000) {
+            runBlocking { component.trashedNotes(account.id, emptySet()).size == 2 }
+        }
+
+        composeRule.onNodeWithTag("note-list-menu").performClick()
+        composeRule.onNodeWithTag("remote-trash").performClick()
+        composeRule.waitForTag("trash-search")
+        composeRule.onNodeWithTag("trash-search").performTextInput("no matching note")
+        composeRule.waitForTag("trash-search-empty")
+        composeRule.onNodeWithTag("empty-local-trash").performClick()
+        composeRule.onNodeWithText("Permanently delete all 2 notes", substring = true)
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag("cancel-empty-local-trash").performClick()
+        composeRule.onNodeWithTag("trash-search-empty").assertIsDisplayed()
+        assertEquals(2, runBlocking { component.trashedNotes(account.id, emptySet()).size })
+
+        composeRule.onNodeWithTag("empty-local-trash").performClick()
+        composeRule.onNodeWithTag("confirm-empty-local-trash").performClick()
+        composeRule.waitForText("The trash is empty.")
+        composeRule.onNodeWithTag("empty-local-trash").assertDoesNotExist()
+        assertTrue(runBlocking { component.trashedNotes(account.id, emptySet()).isEmpty() })
+        assertEquals("# Keep", read("Keep.md"))
     }
 
     @Test

@@ -29,6 +29,8 @@ import androidx.compose.material.icons.filled.RestoreFromTrash
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -111,11 +113,12 @@ internal fun TrashedNotesDialog(
     notes: List<TrashedNote>,
     onDismiss: () -> Unit,
     onRestore: (TrashedNote) -> Unit,
-    /** A local folder's trash is kept on this device rather than on a server. */
-    localFolder: Boolean = false
+    onEmptyLocalTrash: (() -> Unit)? = null
 ) {
+    val localFolder = onEmptyLocalTrash != null
     var query by rememberSaveable { mutableStateOf("") }
     var scope by rememberSaveable { mutableStateOf(NoteSearchScope.TITLE_AND_CONTENT) }
+    var confirmingEmpty by rememberSaveable { mutableStateOf(false) }
     val searchQuery = query.trim()
     val searching = searchQuery.isNotEmpty()
     val results = remember(notes, searchQuery, scope) { searchTrash(notes, searchQuery, scope) }
@@ -127,7 +130,7 @@ internal fun TrashedNotesDialog(
     var currentMatch by remember(selected?.note, searchQuery, scope) { mutableIntStateOf(0) }
     val focusManager = LocalFocusManager.current
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!confirmingEmpty) onDismiss() },
         title = {
             Text(stringResource(if (localFolder) R.string.trash else R.string.remote_trash))
         },
@@ -144,6 +147,12 @@ internal fun TrashedNotesDialog(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.heightIn(max = 560.dp)
                 ) {
+                    if (localFolder) {
+                        LocalTrashSummary(notes.size) {
+                            focusManager.clearFocus()
+                            confirmingEmpty = true
+                        }
+                    }
                     OutlinedTextField(
                         value = query,
                         onValueChange = { query = it },
@@ -239,14 +248,113 @@ internal fun TrashedNotesDialog(
             }
         },
         confirmButton = {
-            TextButton(
-                onClick = { selected?.note?.let(onRestore) },
-                enabled = selected != null,
-                modifier = Modifier.testTag("restore-trashed-note")
-            ) { IconLabel(Icons.Filled.RestoreFromTrash, stringResource(R.string.action_restore)) }
+            if (!localFolder || notes.isNotEmpty()) {
+                TextButton(
+                    onClick = { selected?.note?.let(onRestore) },
+                    enabled = selected != null,
+                    modifier = Modifier.testTag("restore-trashed-note")
+                ) {
+                    IconLabel(
+                        Icons.Filled.RestoreFromTrash,
+                        stringResource(R.string.action_restore)
+                    )
+                }
+            }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
+        }
+    )
+    if (confirmingEmpty && onEmptyLocalTrash != null && notes.isNotEmpty()) {
+        EmptyLocalTrashDialog(
+            noteCount = notes.size,
+            onDismiss = { confirmingEmpty = false },
+            onConfirm = {
+                confirmingEmpty = false
+                onEmptyLocalTrash()
+            }
+        )
+    }
+}
+
+@Composable
+private fun LocalTrashSummary(noteCount: Int, onEmpty: () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 4.dp)
+        ) {
+            Text(
+                pluralStringResource(R.plurals.local_folder_trash_count, noteCount, noteCount),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f)
+            )
+            TextButton(
+                onClick = onEmpty,
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.error
+                ),
+                modifier = Modifier.testTag("empty-local-trash")
+            ) {
+                Text(stringResource(R.string.local_folder_trash_empty_action))
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyLocalTrashDialog(noteCount: Int, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = {
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer
+            ) {
+                Icon(
+                    Icons.Filled.DeleteOutline,
+                    contentDescription = null,
+                    modifier = Modifier.padding(12.dp).size(28.dp)
+                )
+            }
+        },
+        title = { Text(stringResource(R.string.local_folder_trash_purge_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    pluralStringResource(
+                        R.plurals.local_folder_trash_purge_message,
+                        noteCount,
+                        noteCount
+                    )
+                )
+                DialogNotice(stringResource(R.string.local_folder_trash_purge_scope))
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("cancel-empty-local-trash")
+            ) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onConfirm,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError
+                ),
+                modifier = Modifier.testTag("confirm-empty-local-trash")
+            ) { Text(stringResource(R.string.local_folder_trash_purge_action)) }
         }
     )
 }

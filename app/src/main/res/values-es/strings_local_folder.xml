@@ -24,6 +24,20 @@
     <string name="local_folder_delete_note_message">La nota desaparecerá de la lista ahora. Su archivo pasa de la carpeta a la papelera de esta app, donde se puede restaurar.</string>
     <string name="local_folder_delete_notes_message">Las notas desaparecerán de la lista ahora. Sus archivos pasan de la carpeta a la papelera de esta app, donde se pueden restaurar.</string>
     <string name="local_folder_trash_empty">La papelera está vacía.</string>
+    <string name="local_folder_trash_empty_action">Vaciar papelera</string>
+    <plurals name="local_folder_trash_count">
+        <item quantity="one">%d nota en la papelera</item>
+        <item quantity="other">%d notas en la papelera</item>
+    </plurals>
+    <string name="local_folder_trash_purge_title">¿Vaciar esta papelera?</string>
+    <plurals name="local_folder_trash_purge_message">
+        <item quantity="one">¿Eliminar definitivamente %d nota de la papelera de esta carpeta? Esta acción no se puede deshacer.</item>
+        <item quantity="other">¿Eliminar definitivamente las %d notas de la papelera de esta carpeta, incluidas las que no aparecen en la búsqueda? Esta acción no se puede deshacer.</item>
+    </plurals>
+    <string name="local_folder_trash_purge_scope">Solo se vaciará la papelera de este dispositivo. Las notas que siguen en la carpeta no se modificarán.</string>
+    <string name="local_folder_trash_purge_action">Eliminar definitivamente</string>
+    <string name="local_folder_trash_purge_progress">Vaciando papelera…</string>
+    <string name="local_folder_trash_purge_failed">No se pudo vaciar la papelera por completo. Vuelve a abrirla para ver qué queda e inténtalo de nuevo.</string>
     <string name="local_folder_trash_restore_message">El archivo de la nota se restaurará en su carpeta.</string>
 
     <string name="local_folder_conflict_message">El archivo de la nota cambió en la carpeta después de tu edición local, por ejemplo mediante Syncthing. Carga la versión de la carpeta o conserva primero tu versión local como una nota nueva.</string>

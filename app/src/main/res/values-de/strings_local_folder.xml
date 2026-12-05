@@ -24,6 +24,20 @@
     <string name="local_folder_delete_note_message">Die Notiz verschwindet jetzt aus der Liste. Ihre Datei wird aus dem Ordner in den Papierkorb dieser App verschoben, wo sie wiederhergestellt werden kann.</string>
     <string name="local_folder_delete_notes_message">Die Notizen verschwinden jetzt aus der Liste. Ihre Dateien werden aus dem Ordner in den Papierkorb dieser App verschoben, wo sie wiederhergestellt werden können.</string>
     <string name="local_folder_trash_empty">Der Papierkorb ist leer.</string>
+    <string name="local_folder_trash_empty_action">Papierkorb leeren</string>
+    <plurals name="local_folder_trash_count">
+        <item quantity="one">%d Notiz im Papierkorb</item>
+        <item quantity="other">%d Notizen im Papierkorb</item>
+    </plurals>
+    <string name="local_folder_trash_purge_title">Diesen Papierkorb leeren?</string>
+    <plurals name="local_folder_trash_purge_message">
+        <item quantity="one">%d Notiz aus dem Papierkorb dieses Ordners endgültig löschen? Das lässt sich nicht rückgängig machen.</item>
+        <item quantity="other">Alle %d Notizen aus dem Papierkorb dieses Ordners endgültig löschen, auch die durch die Suche ausgeblendeten? Das lässt sich nicht rückgängig machen.</item>
+    </plurals>
+    <string name="local_folder_trash_purge_scope">Nur der Papierkorb auf diesem Gerät wird geleert. Die Notizen im Ordner bleiben unverändert.</string>
+    <string name="local_folder_trash_purge_action">Endgültig löschen</string>
+    <string name="local_folder_trash_purge_progress">Papierkorb wird geleert …</string>
+    <string name="local_folder_trash_purge_failed">Der Papierkorb konnte nicht vollständig geleert werden. Öffne ihn erneut, um die übrigen Notizen zu sehen, und versuche es noch einmal.</string>
     <string name="local_folder_trash_restore_message">Die Notizdatei wird in ihrem Ordner wiederhergestellt.</string>
 
     <string name="local_folder_conflict_message">Die Notizdatei hat sich nach deiner lokalen Änderung im Ordner geändert, zum Beispiel durch Syncthing. Lade die Ordnerversion oder sichere zuerst deine lokale Version als neue Notiz.</string>

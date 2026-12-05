@@ -232,6 +232,33 @@ class LocalFolderBackendTest {
     }
 
     @Test
+    fun emptyTrashOnlyPurgesConfirmedEntriesFromThatAccount() = runBlocking {
+        val other = account.copy(id = "local-folder-other")
+        write("Other.md", "other")
+        backend.delete(other, backend.pull(other, PullCheckpoint()).notes.single().id)
+        val otherEntry = backend.trashedNotes(other, emptySet()).single()
+
+        write("Plan.md", "plan")
+        write("Shopping.md", "shopping")
+        write("Keep.md", "keep")
+        val pulled = backend.pull(account, PullCheckpoint()).notes.associateBy { it.title }
+        backend.delete(account, pulled.getValue("Plan").id)
+        val confirmed = backend.trashedNotes(account, emptySet()).single()
+        backend.delete(account, pulled.getValue("Shopping").id)
+
+        backend.emptyTrash(account, setOf(confirmed.remotePath, otherEntry.remotePath))
+        // Repeating the operation after an interruption is harmless.
+        backend.emptyTrash(account, setOf(confirmed.remotePath))
+
+        val trashFiles = File(temporary.root, "state/${account.id}/trash").list().orEmpty()
+        assertEquals(2, trashFiles.size)
+        assertTrue(trashFiles.none { it.startsWith(confirmed.remotePath) })
+        assertEquals("Shopping", backend.trashedNotes(account, emptySet()).single().name)
+        assertEquals(otherEntry, backend.trashedNotes(other, emptySet()).single())
+        assertEquals("keep", read("Keep.md"))
+    }
+
+    @Test
     fun favoritesArePrivateAndFollowRenames() = runBlocking {
         write("Plan.md", "plan")
         val pulled = backend.pull(account, PullCheckpoint()).notes.single()

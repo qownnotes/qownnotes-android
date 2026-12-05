@@ -133,6 +133,7 @@ class UiDispatcherConventionTest {
             "deckCard",
             "deckCards",
             "duplicateNotes",
+            "emptyLocalTrash",
             "moveNotesToTrash",
             "transferNotes",
             "noteVersions",

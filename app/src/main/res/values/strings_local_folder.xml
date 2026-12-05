@@ -27,6 +27,20 @@
     <string name="local_folder_delete_note_message">The note will disappear from the list now. Its file moves from the folder to the trash of this app, where it can be restored.</string>
     <string name="local_folder_delete_notes_message">The notes will disappear from the list now. Their files move from the folder to the trash of this app, where they can be restored.</string>
     <string name="local_folder_trash_empty">The trash is empty.</string>
+    <string name="local_folder_trash_empty_action">Empty trash</string>
+    <plurals name="local_folder_trash_count">
+        <item quantity="one">%d note in trash</item>
+        <item quantity="other">%d notes in trash</item>
+    </plurals>
+    <string name="local_folder_trash_purge_title">Empty this trash?</string>
+    <plurals name="local_folder_trash_purge_message">
+        <item quantity="one">Permanently delete %d note from this folder’s trash? This can’t be undone.</item>
+        <item quantity="other">Permanently delete all %d notes from this folder’s trash, including any hidden by search? This can’t be undone.</item>
+    </plurals>
+    <string name="local_folder_trash_purge_scope">This only clears trash stored on this device. Notes still in the folder won’t be touched.</string>
+    <string name="local_folder_trash_purge_action">Delete permanently</string>
+    <string name="local_folder_trash_purge_progress">Emptying trash…</string>
+    <string name="local_folder_trash_purge_failed">Couldn’t empty the trash completely. Reopen it to see what’s left and try again.</string>
     <string name="local_folder_trash_restore_message">The note file will be restored to its folder.</string>
 
     <!-- Conflicts -->

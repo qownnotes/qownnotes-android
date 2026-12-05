@@ -1238,6 +1238,7 @@ private fun NoteListScreen(
         mutableStateOf<ArchiveLoadState<TrashedNote>>(ArchiveLoadState.Idle)
     }
     var trashToRestore by remember(accountId) { mutableStateOf<TrashedNote?>(null) }
+    var emptyingLocalTrash by remember(accountId) { mutableStateOf(false) }
     var trashRequestId by remember(accountId) { mutableIntStateOf(0) }
     val allNotesFlow = remember(accountId) { component.noteRepository.observeNotes(accountId) }
     val allNotes by allNotesFlow
@@ -1277,6 +1278,7 @@ private fun NoteListScreen(
     val keyboard = LocalSoftwareKeyboardController.current
     val trashLoadFailedMessage = stringResource(R.string.trash_load_failed)
     val trashRestoreFailedMessage = stringResource(R.string.trash_restore_failed)
+    val emptyLocalTrashFailedMessage = stringResource(R.string.local_folder_trash_purge_failed)
     // Leaving search only gives the toolbar back. The typed query stays, so the filtered list and
     // the note actions above it remain usable, and the field's clear action is what empties it.
     //
@@ -2882,10 +2884,20 @@ private fun NoteListScreen(
         when (val state = trashState) {
             ArchiveLoadState.Idle -> Unit
             ArchiveLoadState.Loading -> ArchiveLoadingDialog(
-                title = backendText(accountId, R.string.remote_trash, R.string.trash),
-                onDismiss = {
-                    trashRequestId++
-                    trashState = ArchiveLoadState.Idle
+                title = if (emptyingLocalTrash) {
+                    stringResource(R.string.local_folder_trash_purge_progress)
+                } else {
+                    backendText(accountId, R.string.remote_trash, R.string.trash)
+                },
+                onDismiss = if (emptyingLocalTrash) {
+                    null
+                } else {
+                    (
+                        {
+                            trashRequestId++
+                            trashState = ArchiveLoadState.Idle
+                        }
+                        )
                 }
             )
             is ArchiveLoadState.Failed -> ArchiveErrorDialog(
@@ -2897,7 +2909,30 @@ private fun NoteListScreen(
                 notes = state.items,
                 onDismiss = { trashState = ArchiveLoadState.Idle },
                 onRestore = { trashToRestore = it },
-                localFolder = isLocalFolderAccountId(accountId)
+                onEmptyLocalTrash = if (account.isLocalFolder) {
+                    {
+                        val requestId = ++trashRequestId
+                        emptyingLocalTrash = true
+                        trashState = ArchiveLoadState.Loading
+                        scope.launch {
+                            val result = runCatching {
+                                component.emptyLocalTrash(
+                                    accountId,
+                                    state.items.mapTo(mutableSetOf()) { it.remotePath }
+                                )
+                            }.fold(
+                                onSuccess = { ArchiveLoadState.Loaded(it) },
+                                onFailure = {
+                                    ArchiveLoadState.Failed(emptyLocalTrashFailedMessage)
+                                }
+                            )
+                            emptyingLocalTrash = false
+                            if (trashRequestId == requestId) trashState = result
+                        }
+                    }
+                } else {
+                    null
+                }
             )
         }
     }
@@ -3432,9 +3467,9 @@ private fun SyncStatus(state: SyncUiState, localFolder: Boolean, reconnect: () -
 }
 
 @Composable
-private fun ArchiveLoadingDialog(title: String, onDismiss: () -> Unit) {
+private fun ArchiveLoadingDialog(title: String, onDismiss: (() -> Unit)?) {
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { onDismiss?.invoke() },
         title = { Text(title) },
         text = {
             Box(
@@ -3445,7 +3480,9 @@ private fun ArchiveLoadingDialog(title: String, onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            if (onDismiss != null) {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            }
         }
     )
 }

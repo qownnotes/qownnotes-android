@@ -1589,6 +1589,7 @@ class AppLaunchTest {
         listAction("remote-trash")
         composeRule.waitForText("Deleted content")
         composeRule.onNodeWithTag("trash-search").assertIsDisplayed()
+        composeRule.onNodeWithTag("empty-local-trash").assertDoesNotExist()
         composeRule.onNodeWithTag("restore-trashed-note").performClick()
         composeRule.onNodeWithTag("confirm-restore-trashed-note").performClick()
 

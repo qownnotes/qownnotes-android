@@ -1923,6 +1923,14 @@ class ApplicationComponent(
         }
     }
 
+    suspend fun emptyLocalTrash(accountId: String, entryIds: Set<String>): List<TrashedNote> =
+        accountMutex(accountId).withLock {
+            val account = accountRepository.get(accountId) ?: error("The account no longer exists")
+            check(account.isLocalFolder)
+            localFolderBackend.emptyTrash(account, entryIds)
+            localFolderBackend.trashedNotes(account, emptySet())
+        }
+
     /** Whether the account's categories nest, so the note list can offer a folder tree. */
     fun nestedFolders(accountId: String): Boolean = if (isLocalFolderAccountId(accountId)) {
         localFolderBackend.capabilities.nestedCategories

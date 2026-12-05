@@ -8,6 +8,7 @@ import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
+import java.nio.file.Files
 import java.security.MessageDigest
 import java.time.Clock
 import java.time.Instant
@@ -221,11 +222,11 @@ class LocalFolderBackend(
     override suspend fun trashedNotes(
         account: Account,
         categories: Set<String>
-    ): List<TrashedNote> = io(account) { _, _ ->
+    ): List<TrashedNote> = privateTrashIo(account) { trash ->
         val formatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM)
             .withLocale(Locale.getDefault())
             .withZone(ZoneId.systemDefault())
-        trash(account.id).entries().map { entry ->
+        trash.entries().map { entry ->
             TrashedNote(
                 name = titleOf(entry.path),
                 fileName = entry.path.substringAfterLast('/'),
@@ -237,6 +238,11 @@ class LocalFolderBackend(
                 remotePath = entry.id
             )
         }
+    }
+
+    /** Purge only the entries shown when the user confirmed, not later arrivals. */
+    suspend fun emptyTrash(account: Account, entryIds: Set<String>) {
+        privateTrashIo(account) { trash -> entryIds.forEach(trash::purge) }
     }
 
     override suspend fun restoreTrashedNote(account: Account, note: TrashedNote) =
@@ -426,6 +432,15 @@ class LocalFolderBackend(
 
     private fun trash(accountId: String) = PrivateTrash(File(accountDirectory(accountId), "trash"))
 
+    private suspend fun <T> privateTrashIo(account: Account, block: (PrivateTrash) -> T): T =
+        withContext(Dispatchers.IO) {
+            try {
+                block(trash(account.id))
+            } catch (error: IOException) {
+                throw BackendException.Retryable(error, STORAGE_FAILURE_MESSAGE)
+            }
+        }
+
     private fun accountDirectory(accountId: String) =
         File(stateDirectory, accountId.filter { it.isLetterOrDigit() || it == '-' })
 
@@ -610,7 +625,7 @@ private class PrivateTrash(private val directory: File) {
         .sortedByDescending(Entry::deletedAt)
 
     fun entry(id: String): Entry? {
-        if (id.isEmpty() || id.any { !it.isLetterOrDigit() && it != '-' }) return null
+        if (!validId(id)) return null
         val metadata = File(directory, "$id$METADATA").takeIf(File::isFile) ?: return null
         val content = File(directory, "$id$CONTENT").takeIf(File::isFile) ?: return null
         val lines = metadata.readText().split('\n', limit = 2)
@@ -623,6 +638,16 @@ private class PrivateTrash(private val directory: File) {
         File(directory, "$id$METADATA").delete()
         File(directory, "$id$CONTENT").delete()
     }
+
+    fun purge(id: String) {
+        require(validId(id))
+        // If deleting the content fails, keep the entry visible so the user can retry.
+        Files.deleteIfExists(File(directory, "$id$CONTENT").toPath())
+        Files.deleteIfExists(File(directory, "$id$METADATA").toPath())
+    }
+
+    private fun validId(id: String): Boolean =
+        id.isNotEmpty() && id.all { it.isLetterOrDigit() || it == '-' }
 
     private companion object {
         const val METADATA = ".entry"

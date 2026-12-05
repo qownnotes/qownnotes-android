@@ -24,6 +24,20 @@
     <string name="local_folder_delete_note_message">La note disparaît de la liste dès maintenant. Son fichier passe du dossier à la corbeille de cette application, d\'où il peut être restauré.</string>
     <string name="local_folder_delete_notes_message">Les notes disparaissent de la liste dès maintenant. Leurs fichiers passent du dossier à la corbeille de cette application, d\'où ils peuvent être restaurés.</string>
     <string name="local_folder_trash_empty">La corbeille est vide.</string>
+    <string name="local_folder_trash_empty_action">Vider la corbeille</string>
+    <plurals name="local_folder_trash_count">
+        <item quantity="one">%d note dans la corbeille</item>
+        <item quantity="other">%d notes dans la corbeille</item>
+    </plurals>
+    <string name="local_folder_trash_purge_title">Vider cette corbeille ?</string>
+    <plurals name="local_folder_trash_purge_message">
+        <item quantity="one">Supprimer définitivement %d note de la corbeille de ce dossier ? Cette action est irréversible.</item>
+        <item quantity="other">Supprimer définitivement les %d notes de la corbeille de ce dossier, y compris celles qui ne figurent pas dans les résultats de recherche ? Cette action est irréversible.</item>
+    </plurals>
+    <string name="local_folder_trash_purge_scope">Seule la corbeille de cet appareil sera vidée. Les notes encore présentes dans le dossier ne seront pas modifiées.</string>
+    <string name="local_folder_trash_purge_action">Supprimer définitivement</string>
+    <string name="local_folder_trash_purge_progress">Vidage de la corbeille…</string>
+    <string name="local_folder_trash_purge_failed">Impossible de vider entièrement la corbeille. Rouvrez-la pour voir ce qui reste et réessayez.</string>
     <string name="local_folder_trash_restore_message">Le fichier de la note sera restauré dans son dossier.</string>
 
     <string name="local_folder_conflict_message">Le fichier de la note a changé dans le dossier après votre modification locale, par exemple via Syncthing. Chargez la version du dossier ou conservez d\'abord votre version locale comme nouvelle note.</string>

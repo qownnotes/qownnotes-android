@@ -24,6 +24,24 @@
     <string name="local_folder_delete_note_message">Notatka zniknie teraz z listy. Jej plik zostanie przeniesiony z folderu do kosza tej aplikacji, skąd można go przywrócić.</string>
     <string name="local_folder_delete_notes_message">Notatki znikną teraz z listy. Ich pliki zostaną przeniesione z folderu do kosza tej aplikacji, skąd można je przywrócić.</string>
     <string name="local_folder_trash_empty">Kosz jest pusty.</string>
+    <string name="local_folder_trash_empty_action">Opróżnij kosz</string>
+    <plurals name="local_folder_trash_count">
+        <item quantity="one">%d notatka w koszu</item>
+        <item quantity="few">%d notatki w koszu</item>
+        <item quantity="many">%d notatek w koszu</item>
+        <item quantity="other">%d notatki w koszu</item>
+    </plurals>
+    <string name="local_folder_trash_purge_title">Opróżnić ten kosz?</string>
+    <plurals name="local_folder_trash_purge_message">
+        <item quantity="one">Trwale usunąć %d notatkę z kosza tego folderu? Tej czynności nie można cofnąć.</item>
+        <item quantity="few">Trwale usunąć wszystkie %d notatki z kosza tego folderu, również te niewidoczne w wynikach wyszukiwania? Tej czynności nie można cofnąć.</item>
+        <item quantity="many">Trwale usunąć wszystkie notatki (%d) z kosza tego folderu, również te niewidoczne w wynikach wyszukiwania? Tej czynności nie można cofnąć.</item>
+        <item quantity="other">Trwale usunąć wszystkie notatki (%d) z kosza tego folderu, również te niewidoczne w wynikach wyszukiwania? Tej czynności nie można cofnąć.</item>
+    </plurals>
+    <string name="local_folder_trash_purge_scope">Opróżniony zostanie tylko kosz na tym urządzeniu. Notatki pozostające w folderze nie zostaną zmienione.</string>
+    <string name="local_folder_trash_purge_action">Usuń trwale</string>
+    <string name="local_folder_trash_purge_progress">Opróżnianie kosza…</string>
+    <string name="local_folder_trash_purge_failed">Nie udało się całkowicie opróżnić kosza. Otwórz go ponownie, aby sprawdzić, co pozostało, i spróbuj jeszcze raz.</string>
     <string name="local_folder_trash_restore_message">Plik notatki zostanie przywrócony do swojego folderu.</string>
 
     <string name="local_folder_conflict_message">Plik notatki zmienił się w folderze po Twojej lokalnej edycji, na przykład przez Syncthing. Wczytaj wersję z folderu lub najpierw zachowaj wersję lokalną jako nową notatkę.</string>

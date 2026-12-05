@@ -46,8 +46,9 @@ trash, media uploads, tags, Deck, and sharing are separate backend interfaces.
   everything again. A listing identical to the applied one is reported as not modified.
 - Files that are not valid UTF-8 or that the provider reports as not writable are read-only.
 - Deleting moves the note into an app-private trash, because Android has no trash for shared
-  folders. The trash dialog lists and restores those notes. Favorites, which have no place in the
-  folder, are kept in app-private storage by path. Both are removed with the account.
+  folders. The trash dialog lists and restores those notes and can permanently clear the confirmed
+  entries for that account. Favorites, which have no place in the folder, are kept in app-private
+  storage by path. Both are removed with the account.
 - Images and attachments are read from the folder relative to the note, confined to the top-level
   `media` and `attachments` folders. Uploaded images and recordings are written there with unique
   names.

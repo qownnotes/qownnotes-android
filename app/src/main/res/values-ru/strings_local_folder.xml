@@ -24,6 +24,24 @@
     <string name="local_folder_delete_note_message">Заметка сразу исчезнет из списка. Её файл переместится из папки в корзину этого приложения, откуда его можно восстановить.</string>
     <string name="local_folder_delete_notes_message">Заметки сразу исчезнут из списка. Их файлы переместятся из папки в корзину этого приложения, откуда их можно восстановить.</string>
     <string name="local_folder_trash_empty">Корзина пуста.</string>
+    <string name="local_folder_trash_empty_action">Очистить корзину</string>
+    <plurals name="local_folder_trash_count">
+        <item quantity="one">%d заметка в корзине</item>
+        <item quantity="few">%d заметки в корзине</item>
+        <item quantity="many">%d заметок в корзине</item>
+        <item quantity="other">%d заметок в корзине</item>
+    </plurals>
+    <string name="local_folder_trash_purge_title">Очистить эту корзину?</string>
+    <plurals name="local_folder_trash_purge_message">
+        <item quantity="one">Удалить безвозвратно %d заметку из корзины этой папки? Поиск не ограничивает удаление. Это действие нельзя отменить.</item>
+        <item quantity="few">Удалить безвозвратно все %d заметки из корзины этой папки, включая не попавшие в результаты поиска? Это действие нельзя отменить.</item>
+        <item quantity="many">Удалить безвозвратно все %d заметок из корзины этой папки, включая не попавшие в результаты поиска? Это действие нельзя отменить.</item>
+        <item quantity="other">Удалить безвозвратно все %d заметок из корзины этой папки, включая не попавшие в результаты поиска? Это действие нельзя отменить.</item>
+    </plurals>
+    <string name="local_folder_trash_purge_scope">Будет очищена только корзина на этом устройстве. Заметки, оставшиеся в папке, не изменятся.</string>
+    <string name="local_folder_trash_purge_action">Удалить безвозвратно</string>
+    <string name="local_folder_trash_purge_progress">Очистка корзины…</string>
+    <string name="local_folder_trash_purge_failed">Не удалось полностью очистить корзину. Откройте её снова, чтобы посмотреть, что осталось, и повторите попытку.</string>
     <string name="local_folder_trash_restore_message">Файл заметки будет восстановлен в его папку.</string>
 
     <string name="local_folder_conflict_message">Файл заметки изменился в папке после вашего локального изменения, например через Syncthing. Загрузите версию из папки или сначала сохраните локальную версию как новую заметку.</string>
