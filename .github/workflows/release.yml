@@ -91,12 +91,12 @@ jobs:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/qownnotes-release.jks
         run: |
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
-      - name: Check and build signed release
+      - name: Check and build signed APK
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/qownnotes-release.jks
         run: |
           devenv shell -- ./gradlew --no-configuration-cache \
-            spotlessCheck test lintRelease :app:licensee assembleRelease bundleRelease
+            spotlessCheck test lintRelease :app:licensee assembleRelease
           # ANDROID_HOME is intentionally expanded inside the devenv shell.
           # shellcheck disable=SC2016
           devenv shell -- bash -c \
@@ -105,6 +105,12 @@ jobs:
           devenv shell -- apksigcopier compare --unsigned \
             app/build/outputs/apk/release/app-release.apk \
             "$RUNNER_TEMP/fdroid-unsigned.apk"
+      - name: Build signed app bundle
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/qownnotes-release.jks
+        run: |
+          # Keep bundle tasks out of the APK build so it uses the same packaging path as F-Droid.
+          devenv shell -- ./gradlew --no-configuration-cache :app:bundleRelease
       - name: Verify and prepare release packages
         run: |
           mkdir release-files

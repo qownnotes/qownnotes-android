@@ -76,7 +76,9 @@ check: check-fdroid-metadata test-deploy-device
 
 # Run all checks and build signed release packages with signing material from Vaultwarden.
 release:
-    ./scripts/with-android-signing release ./gradlew --no-configuration-cache spotlessCheck test lintRelease :app:licensee assembleRelease bundleRelease
+    ./scripts/with-android-signing release bash -ec '\
+      ./gradlew --no-configuration-cache spotlessCheck test lintRelease :app:licensee assembleRelease; \
+      ./gradlew --no-configuration-cache :app:bundleRelease'
 
 # Show GitHub release download counts for APK and AAB assets as TSV.
 release-downloads:

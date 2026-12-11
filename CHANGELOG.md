@@ -27,6 +27,10 @@ zero-based increasing release counter within the month. See [the release guide](
 - Show note embeds and offline LaTeX rendering in the README and F-Droid galleries with
   automatically captured Android screenshots.
 
+### Fixed
+
+- Build the GitHub release APK separately from the app bundle so it can match the F-Droid build.
+
 ## [26.11.5] - 2026-11-30
 
 ### Added

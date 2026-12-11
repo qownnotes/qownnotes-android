@@ -122,8 +122,9 @@ The workflow performs these release-critical operations:
 - Validates `VERSION_NAME`, `VERSION_CODE`, and the Fastlane changelog.
 - Rejects an existing tag or release.
 - Runs formatting, tests, release lint, dependency-license checks, and F-Droid metadata checks.
-- Builds the unsigned F-Droid APK and the signed release APK and AAB.
+- Builds the unsigned F-Droid APK and the signed release APK without running bundle tasks.
 - Uses `apksigcopier compare --unsigned` to verify that signing is the only APK difference.
+- Builds the signed AAB separately, after the APK comparison passes.
 - Publishes `QOwnNotes-Mobile-<version>.apk`, `QOwnNotes-Mobile-<version>.aab`, and `SHA256SUMS`.
 - Creates `v<version>` at the exact release commit and publishes the GitHub release.
 
