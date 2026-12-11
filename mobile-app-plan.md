@@ -499,6 +499,9 @@ Before adding dependencies, verify current versions, licenses, maintenance statu
 
 ### Early Follow-Up
 
+- Offline LaTeX math in the preview (`$…$` inline and `$$…$$` display) using JLaTeXMath Android
+  with Markwon. The editor highlights formulas without changing the note. Preview typesetting is
+  enabled by default and can be turned off. Unsupported formulas stay visible as source.
 - Read-only note and heading embeds (`![[Note]]` and `![[Note#Heading]]`) in the preview, with an
   editor picker and a separate, on-by-default setting. Resolve referenced notes from Room within
   the current account and use each source note’s context for its links and supported media.
@@ -511,7 +514,6 @@ Before adding dependencies, verify current versions, licenses, maintenance statu
 
 ### Later
 
-- LaTeX typesetting
 - Full QOwnNotes encryption, decryption, and re-encryption compatibility
 - Legacy encryption formats
 - Script-defined rendering or highlighting hooks

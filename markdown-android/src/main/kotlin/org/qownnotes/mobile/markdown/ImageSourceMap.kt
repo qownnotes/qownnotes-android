@@ -26,7 +26,9 @@ internal fun Markwon.renderedImageSources(markdown: String): List<Int?> {
         tagged.insert(image.descriptionStart, "$SOURCE_TAG_START$index$SOURCE_TAG_END")
     }
     val sources = mutableListOf<Int?>()
-    parse(tagged.toString().withoutFrontmatter().withInternalLinks()).accept(
+    parseMathMarkdown(tagged.toString().withoutFrontmatter()) {
+        parse(it.withInternalLinks())
+    }.accept(
         object : AbstractVisitor() {
             override fun visit(image: Image) {
                 if (!image.isInTable()) sources += image.sourceTag()

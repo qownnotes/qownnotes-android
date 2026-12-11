@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_render_latex_math">Wyświetlaj wzory LaTeX w podglądzie</string>
+    <string name="settings_render_latex_math_description">Wyświetla wzory w tekście i w osobnych blokach bez połączenia z internetem. Edytor zawsze pokazuje i wyróżnia kod źródłowy.</string>
+</resources>

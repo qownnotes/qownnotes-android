@@ -274,6 +274,8 @@ just format-check
 just license-check
 ```
 
+See [Third-party notices](docs/third-party-notices.md) for the math renderer and its bundled fonts.
+
 ### Run Android Device Tests
 
 With an emulator or physical device running:

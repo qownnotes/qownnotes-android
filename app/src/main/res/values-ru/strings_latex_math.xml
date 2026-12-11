@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_render_latex_math">Отображать формулы LaTeX в предпросмотре</string>
+    <string name="settings_render_latex_math_description">Отображает формулы в строке и отдельным блоком без подключения к интернету. Редактор всегда показывает и подсвечивает исходный текст.</string>
+</resources>

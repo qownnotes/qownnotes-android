@@ -62,7 +62,9 @@ internal class NoteEmbedBuilder(
 
     suspend fun build(host: Note): PreparedNoteEmbeds? {
         if (!host.content.contains("![[") || host.content.isEncrypted()) return null
-        val document = parseEmbedDocument(host.content, parse)
+        val document = parseMathMarkdown(host.content.withoutFrontmatter()) {
+            parseEmbedDocument(it, parse)
+        }
         if (document.children().none { it is EmbedDirective }) return null
         expand(document, host, setOf(host.localId))
         return PreparedNoteEmbeds(host.content, document, quotes, links, images)
@@ -102,7 +104,9 @@ internal class NoteEmbedBuilder(
         if (markdown.length > remainingCharacters) return unavailable(R.string.note_embed_limit)
         remainingCharacters -= markdown.length
         if (markdown.isEncrypted()) return unavailable(R.string.note_embed_encrypted)
-        val parsed = parseEmbedDocument(markdown, parse)
+        val parsed = parseMathMarkdown(markdown.withoutFrontmatter()) {
+            parseEmbedDocument(it, parse)
+        }
         val blocks = parsed.children()
         val section = if (target.heading != null) {
             val slug = target.heading.orEmpty().headingSlug()

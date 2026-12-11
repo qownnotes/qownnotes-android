@@ -6,6 +6,7 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.SystemClock
+import android.text.Layout
 import android.text.Selection
 import android.text.Spannable
 import android.text.Spanned
@@ -102,6 +103,7 @@ class MarkdownRendererInstrumentedTest {
                 <!-- comment -->
 
                 ![[Source#Heading]]
+                ${'$'}x_i${'$'}
             """.trimIndent()
         val changed = CountDownLatch(1)
         lateinit var view: MarkdownEditText
@@ -127,6 +129,49 @@ class MarkdownRendererInstrumentedTest {
             assertEquals(4, view.selectionStart)
             assertEquals(11, view.selectionEnd)
             binding.close()
+        }
+    }
+
+    @Test
+    fun typesetsMathOfflineAndLeavesTheSourceSelectableWhenDisabledOrUnsupported() {
+        val inline = "\$\\alpha_i + \\frac{1}{2}\$"
+        val display = "\$\$\n\\sum_{i=1}^n i\n\$\$"
+        val unsupported = "\$\\includegraphics{file}\$"
+        val markdown = "Inline $inline.\n\n$display\n\n`\\\$code\\\$` $unsupported"
+        instrumentation.runOnMainSync {
+            val view = textView()
+            val renderer = MarkdownRenderer(view.context)
+            renderer.render(view, markdown)
+            val text = view.text as Spanned
+            val spans = text.getSpans(0, text.length, MathSpan::class.java)
+                .sortedBy(text::getSpanStart)
+            assertEquals(2, spans.size)
+            assertEquals(
+                listOf(inline, display.replace('\n', ' ')),
+                spans.map { text.substring(text.getSpanStart(it), text.getSpanEnd(it)) }
+            )
+            spans.forEach {
+                val small = requireNotNull(it.iconAt(14f))
+                val large = requireNotNull(it.iconAt(28f))
+                assertTrue(large.iconWidth > small.iconWidth)
+            }
+            view.measure(
+                View.MeasureSpec.makeMeasureSpec(640, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+            )
+            view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+            val line = view.layout.getLineForOffset(text.getSpanStart(spans.last()))
+            assertEquals(Layout.Alignment.ALIGN_CENTER, view.layout.getParagraphAlignment(line))
+            val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+            view.draw(android.graphics.Canvas(bitmap))
+            bitmap.recycle()
+            assertTrue(text.contains(unsupported))
+
+            renderer.render(view, markdown, renderLatexMath = false)
+            val plain = view.text as Spanned
+            assertTrue(plain.contains(inline))
+            assertTrue(plain.contains(display))
+            assertTrue(plain.getSpans(0, plain.length, MathSpan::class.java).isEmpty())
         }
     }
 
@@ -192,7 +237,8 @@ class MarkdownRendererInstrumentedTest {
             accountId = "account",
             remoteId = 42,
             title = "Project",
-            content = "# Project\n\n- [ ] Embedded\n\n[Manual](../attachments/manual.pdf)\n\n" +
+            content =
+            "# Project\n\n- [ ] Embedded \$x_i\$\n\n[Manual](../attachments/manual.pdf)\n\n" +
                 "![Embedded photo](../media/photo.jpg)",
             category = "Work",
             modifiedAtEpochSeconds = 1,
@@ -225,6 +271,7 @@ class MarkdownRendererInstrumentedTest {
             )
             val text = view.text as Spanned
             assertTrue(text.contains("Embedded"))
+            assertEquals(1, text.getSpans(0, text.length, MathSpan::class.java).size)
             assertEquals(3, text.renderedTaskSpans().size)
             text.getSpans(0, text.length, TaskToggleSpan::class.java)
                 .sortedBy(text::getSpanStart).forEach { it.toggle(it.index) }

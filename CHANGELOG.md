@@ -10,6 +10,10 @@ zero-based increasing release counter within the month. See [the release guide](
 
 ### Added
 
+- Render LaTeX math offline in note previews using `$…$` for inline formulas and `$$…$$` for
+  display formulas, like QOwnNotes desktop. The editor highlights the formula source, and preview
+  typesetting can be turned off in **Settings → Notes**.
+
 - Embed another note or one of its heading sections in the preview with `![[Note]]` or
   `![[Note#Heading]]` on its own line. Use **Insert note embed** in the editor toolbar to pick a
   source. The preview links back to the original, and the editor stores only the embed markup.

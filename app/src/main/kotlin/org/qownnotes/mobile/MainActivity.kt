@@ -1308,6 +1308,8 @@ private fun NoteListScreen(
         .collectAsStateWithLifecycle(context = UiDispatcher)
     val noteEmbedsEnabled by component.settings.noteEmbedsEnabled
         .collectAsStateWithLifecycle(context = UiDispatcher)
+    val renderLatexMath by component.settings.renderLatexMath
+        .collectAsStateWithLifecycle(context = UiDispatcher)
     val removeEditedTrailingSpaces by component.settings.removeEditedTrailingSpaces
         .collectAsStateWithLifecycle(context = UiDispatcher)
     val photoResolution by component.settings.photoResolution
@@ -2496,6 +2498,15 @@ private fun NoteListScreen(
                         checked = noteEmbedsEnabled,
                         onCheckedChange = component.settings::setNoteEmbedsEnabled,
                         testTag = "toggle-note-embeds"
+                    )
+                    SettingsToggle(
+                        label = stringResource(R.string.settings_render_latex_math),
+                        description = stringResource(
+                            R.string.settings_render_latex_math_description
+                        ),
+                        checked = renderLatexMath,
+                        onCheckedChange = component.settings::setRenderLatexMath,
+                        testTag = "toggle-render-latex-math"
                     )
                     SettingsToggle(
                         label = stringResource(R.string.settings_remove_edited_trailing_spaces),
@@ -3779,6 +3790,8 @@ private fun NoteDetailScreen(
         .collectAsStateWithLifecycle(context = UiDispatcher)
     val noteEmbedsEnabled by component.settings.noteEmbedsEnabled
         .collectAsStateWithLifecycle(context = UiDispatcher)
+    val renderLatexMath by component.settings.renderLatexMath
+        .collectAsStateWithLifecycle(context = UiDispatcher)
     val embedHost = note?.takeIf { !editing && noteEmbedsEnabled && it.content.contains("![[") }
     val embedPreview = if (embedHost == null) {
         null
@@ -4896,7 +4909,8 @@ private fun NoteDetailScreen(
                                     source?.remoteId,
                                     account?.attachmentAccountName(),
                                     pendingSharedImages,
-                                    embedPreview
+                                    embedPreview,
+                                    renderLatexMath
                                 )
                             if (renderedNote.needsRendering(view, renderKey)) {
                                 fun openAttachment(noteId: String, path: String) {
@@ -4925,6 +4939,7 @@ private fun NoteDetailScreen(
                                         source?.let { openAttachment(it.localId, path) }
                                     },
                                     noteEmbeds = embedPreview?.embeds,
+                                    renderLatexMath = renderLatexMath,
                                     onEmbeddedAttachmentLink = ::openAttachment,
                                     onExternalLink = { url ->
                                         val currentAccount = account

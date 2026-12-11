@@ -936,6 +936,7 @@ internal enum class MarkdownSyntax {
     TABLE,
     WIKI_LINK,
     NOTE_EMBED,
+    MATH,
     FRONTMATTER,
     COMMENT
 }
@@ -989,7 +990,7 @@ internal fun findSupplementalSyntax(
         pattern.findAll(source).map { match ->
             SupplementalSyntaxRange(syntax, match.range.first, match.range.last + 1)
         }
-    }
+    } + mathSyntax(source).map { SupplementalSyntaxRange(MarkdownSyntax.MATH, it.start, it.end) }
     if (!noteEmbedsEnabled) return base
     return base + noteEmbedSyntax(source).map {
         SupplementalSyntaxRange(

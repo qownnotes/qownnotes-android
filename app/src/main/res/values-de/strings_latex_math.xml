@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_render_latex_math">LaTeX-Formeln in der Vorschau darstellen</string>
+    <string name="settings_render_latex_math_description">Stellt Formeln im Text und in eigenen Blöcken offline dar. Der Editor zeigt und hebt weiterhin den Quelltext hervor.</string>
+</resources>

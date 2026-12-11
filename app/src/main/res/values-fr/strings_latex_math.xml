@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_render_latex_math">Afficher les formules LaTeX dans l’aperçu</string>
+    <string name="settings_render_latex_math_description">Affiche les formules en ligne et en bloc hors connexion. L’éditeur affiche et met toujours en évidence le code source.</string>
+</resources>

@@ -38,7 +38,7 @@ internal fun Markwon.renderedTaskSources(markdown: String): RenderedTaskSources 
     }.joinToString("\n")
 
     val tasks = mutableListOf<Pair<TaskListItem, Int?>>()
-    parse(tagged.withInternalLinks()).accept(
+    parseMathMarkdown(tagged) { parse(it.withInternalLinks()) }.accept(
         object : AbstractVisitor() {
             override fun visit(customBlock: CustomBlock) {
                 if (customBlock is TaskListItem) {

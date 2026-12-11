@@ -28,6 +28,7 @@ class SupplementalSyntaxHighlightTest {
                 <!-- comment -->
 
                 ![[Source#Heading]]
+                ${'$'}x_i${'$'}
             """.trimIndent()
 
         val ranges = findSupplementalSyntax(source)

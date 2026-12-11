@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_render_latex_math">Mostrar fórmulas LaTeX en la vista previa</string>
+    <string name="settings_render_latex_math_description">Muestra las fórmulas en línea y en bloque sin conexión. El editor siempre muestra y resalta el código fuente.</string>
+</resources>

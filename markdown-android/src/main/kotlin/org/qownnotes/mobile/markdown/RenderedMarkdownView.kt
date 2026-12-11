@@ -99,6 +99,7 @@ internal fun Node.plainText(): String {
         when (node) {
             is Text -> output.append(node.literal)
             is Code -> output.append(node.literal)
+            is MathNode -> output.append(node.formula.source)
             is SoftLineBreak, is HardLineBreak -> output.append(' ')
             else -> node.children().forEach(::collect)
         }

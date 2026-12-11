@@ -82,6 +82,7 @@ class MarkdownRenderer private constructor(
     )
     private val attachmentDestinationProcessor =
         AttachmentDestinationProcessor(localImageSchemeHandler)
+    private val mathPreview = MathPreviewPlugin(applicationContext)
     private val textMarkwon = createMarkwon()
     private val imageMarkwon = createMarkwon(imageSchemeHandler)
 
@@ -122,7 +123,8 @@ class MarkdownRenderer private constructor(
         localImages: Map<String, File> = emptyMap(),
         onImageClick: ((NoteImage) -> Unit)? = null,
         noteEmbeds: PreparedNoteEmbeds? = null,
-        onEmbeddedAttachmentLink: (localId: String, path: String) -> Unit = { _, _ -> }
+        onEmbeddedAttachmentLink: (localId: String, path: String) -> Unit = { _, _ -> },
+        renderLatexMath: Boolean = true
     ) {
         val selectionStart = view.selectionStart
         val selectionEnd = view.selectionEnd
@@ -155,22 +157,17 @@ class MarkdownRenderer private constructor(
             encryption.markdown
         }
         val markwon = if (loadRemoteImages) imageMarkwon else textMarkwon
-        val renderedMarkdown = safeMarkdown.withoutFrontmatter().withInternalLinks()
-        val document = preview?.document
+        val document = preview?.document ?: parseMathMarkdown(safeMarkdown.withoutFrontmatter()) {
+            markwon.parse(it.withInternalLinks())
+        }
         val origins = preview?.blockOrigins()
-        if (document == null) {
-            markwon.setMarkdown(view, renderedMarkdown)
-        } else {
-            markwon.setParsedMarkdown(view, markwon.render(document))
-        }
-        // Parsed again only if the reader copies a selection that includes a table.
-        (view as? RenderedMarkdownView)?.tableRows = {
-            if (document == null) {
-                renderedTableRows(markwon, renderedMarkdown)
-            } else {
-                renderedTableRows(document)
+        markwon.setParsedMarkdown(
+            view,
+            mathPreview.render(renderLatexMath) {
+                markwon.render(document)
             }
-        }
+        )
+        (view as? RenderedMarkdownView)?.tableRows = { renderedTableRows(document) }
         if (onImageClick != null) {
             // Matching images to their source takes another parse, so it waits for a tap.
             val sources = lazy {
@@ -232,7 +229,7 @@ class MarkdownRenderer private constructor(
     fun hasRemoteImages(markdown: String): Boolean {
         if (redactEncryptedMarkdown(markdown, replacement = "").blockCount > 0) return false
         var found = false
-        val document = Parser.builder().build().parse(markdown)
+        val document = parseMathMarkdown(markdown.withoutFrontmatter(), imageDetectionParser::parse)
         sanitizeMarkdownHtml(document)
         document.accept(
             object : AbstractVisitor() {
@@ -288,6 +285,7 @@ class MarkdownRenderer private constructor(
             )
             .usePlugin(MovementMethodPlugin.create(SelectableLinkMovementMethod()))
             .usePlugin(MarkdownHtmlSanitizerPlugin())
+            .usePlugin(mathPreview)
             .usePlugin(LinkifyPlugin.create(Linkify.WEB_URLS))
             .usePlugin(StrikethroughPlugin.create())
             .usePlugin(TablePlugin.create(applicationContext))
@@ -692,7 +690,7 @@ private fun String.countRun(start: Int, character: Char): Int {
     return end - start
 }
 
-private fun String.isEscaped(index: Int): Boolean {
+internal fun String.isEscaped(index: Int): Boolean {
     var slashCount = 0
     var cursor = index - 1
     while (cursor >= 0 && this[cursor] == '\\') {
@@ -701,6 +699,8 @@ private fun String.isEscaped(index: Int): Boolean {
     }
     return slashCount % 2 == 1
 }
+
+private val imageDetectionParser = Parser.builder().build()
 
 private fun String.indexOfFirst(start: Int, predicate: (Char) -> Boolean): Int {
     for (index in start until length) if (predicate(this[index])) return index
@@ -714,13 +714,18 @@ private fun encodeWikiLink(body: String): String =
     WIKI_SCHEME + Base64.getUrlEncoder().withoutPadding()
         .encodeToString(body.toByteArray(StandardCharsets.UTF_8))
 
-private fun decodeWikiLink(destination: String): InternalNoteLink? = runCatching {
-    val body = String(
-        Base64.getUrlDecoder().decode(destination.removePrefix(WIKI_SCHEME)),
-        StandardCharsets.UTF_8
-    )
-    parseWikiLink(body)
-}.getOrNull()
+internal fun decodeWikiMarkup(destination: String): String? {
+    if (!destination.startsWith(WIKI_SCHEME)) return null
+    return runCatching {
+        String(
+            Base64.getUrlDecoder().decode(destination.removePrefix(WIKI_SCHEME)),
+            StandardCharsets.UTF_8
+        )
+    }.getOrNull()
+}
+
+private fun decodeWikiLink(destination: String): InternalNoteLink? =
+    decodeWikiMarkup(destination)?.let(::parseWikiLink)
 
 private const val WIKI_SCHEME = "qon-internal:wiki:"
 

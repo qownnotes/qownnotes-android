@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_render_latex_math">Mostra le formule LaTeX nell’anteprima</string>
+    <string name="settings_render_latex_math_description">Mostra le formule in linea e in blocchi anche offline. L’editor mostra ed evidenzia sempre il codice sorgente.</string>
+</resources>

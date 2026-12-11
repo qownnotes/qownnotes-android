@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_render_latex_math">Render LaTeX math in the preview</string>
+    <string name="settings_render_latex_math_description">Typeset inline and display math offline. The editor always shows and highlights the source.</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_render_latex_math">Renderizar fórmulas LaTeX na prévia</string>
+    <string name="settings_render_latex_math_description">Renderiza fórmulas no texto e em blocos sem conexão. O editor sempre exibe e realça o código-fonte.</string>
+</resources>

@@ -132,4 +132,9 @@ licensee {
     allow("MIT-0")
     allowUrl("http://opensource.org/licenses/BSD-2-Clause")
     allowUrl("https://api.github.com/licenses/gpl-3.0")
+    allowDependency("ru.noties", "jlatexmath-android", "0.2.0") {
+        because(
+            "The tagged LICENSE grants GPL-2.0-or-later with a linking exception; the POM lists GPLv2."
+        )
+    }
 }

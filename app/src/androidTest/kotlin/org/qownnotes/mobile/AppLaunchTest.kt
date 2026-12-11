@@ -2600,6 +2600,38 @@ class AppLaunchTest {
     }
 
     @Test
+    fun latexPreviewSettingUpdatesTheOpenNoteWithoutChangingItsSource() {
+        val formula = "\$\\frac{1}{2}\$"
+        importAccount("alice", "Math note", "etag-1", 10, "# Math note\n\n$formula")
+        composeRule.onNodeWithText("Math note").performClick()
+        composeRule.waitForTag("markdown-view")
+
+        fun checkPreview(typeset: Boolean) {
+            onView(withId(R.id.markdown_view)).check { view, _ ->
+                val text = (view as android.widget.TextView).text as android.text.Spanned
+                assertTrue(text.contains(formula))
+                val spans = text.getSpans(
+                    0,
+                    text.length,
+                    android.text.style.ReplacementSpan::class.java
+                )
+                assertEquals(typeset, spans.isNotEmpty())
+            }
+        }
+
+        checkPreview(true)
+        try {
+            application.component.settings.setRenderLatexMath(false)
+            composeRule.waitForIdle()
+            checkPreview(false)
+        } finally {
+            application.component.settings.setRenderLatexMath(true)
+        }
+        composeRule.waitForIdle()
+        checkPreview(true)
+    }
+
+    @Test
     fun detectedDeckSupportCreatesACardFromTheSelectionAndLinksIt() {
         val account = importAccount("alice", "Existing note", "etag-1", 10)
         application.fakeBackend.deckBoards = listOf(

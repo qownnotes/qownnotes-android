@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_render_latex_math">在预览中渲染 LaTeX 公式</string>
+    <string name="settings_render_latex_math_description">离线渲染行内公式和独立公式。编辑器始终显示并高亮源文本。</string>
+</resources>
