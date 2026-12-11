@@ -1,0 +1,3 @@
+• Render inline and display LaTeX math offline in note previews.
+• Embed a whole note or a heading section in another note’s preview, with a link back to the source.
+• Empty a local note folder’s trash after confirming the number of notes to permanently delete. Nextcloud trash is unchanged.

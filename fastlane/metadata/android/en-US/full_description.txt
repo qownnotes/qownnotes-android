@@ -13,8 +13,9 @@ Features include:
 
 * Read, search, create, rename, edit, and delete notes while offline
 * Conflict-safe synchronization using ETags and durable pending changes
-* Local note folders without Nextcloud, with conflict detection and a restorable trash
+* Local note folders without Nextcloud, with conflict detection and a trash you can restore from or empty
 * CommonMark and GitHub Flavored Markdown rendering and source editing
+* Embed notes or individual sections and render LaTeX math offline in note previews
 * QOwnNotes wiki links, task states, note naming, subfolders, and favorites
 * Create, rename, and delete subfolders; move, copy, and duplicate notes
 * Share notes through public Nextcloud links with password protection and optional editing
