@@ -22,6 +22,8 @@ zero-based increasing release counter within the month. See [the release guide](
 - Empty a local note folder’s trash from the **Trash** dialog. Confirm the number of deleted notes
   before permanently removing them from this device. Live notes and Nextcloud trash are unchanged
   ([#60](https://github.com/qownnotes/qownnotes-android/issues/60)).
+- Show note embeds and offline LaTeX rendering in the README and F-Droid galleries with
+  automatically captured Android screenshots.
 
 ## [26.11.5] - 2026-11-30
 

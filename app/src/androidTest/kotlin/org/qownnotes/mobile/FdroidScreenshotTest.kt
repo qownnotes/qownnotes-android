@@ -2,6 +2,8 @@ package org.qownnotes.mobile
 
 import android.database.sqlite.SQLiteDatabase
 import android.graphics.Bitmap
+import android.text.Spanned
+import android.text.style.ReplacementSpan
 import android.widget.TextView
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -20,6 +22,7 @@ import androidx.test.platform.io.PlatformTestStorageRegistry
 import com.nextcloud.android.sso.model.SingleSignOnAccount
 import java.io.File
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -54,14 +57,6 @@ class FdroidScreenshotTest {
         composeRule.waitForIdle()
         capture("4.png")
 
-        val account =
-            SingleSignOnAccount(
-                "demo",
-                "demo",
-                "test-token",
-                "https://cloud.example",
-                "nextcloud"
-            )
         application.fakeBackend.tagFile = desktopTagFile()
         application.fakeBackend.deckBoards = listOf(
             DeckBoard(2, "QOwnNotes project", listOf(DeckStack(11, "Ideas"), DeckStack(12, "Done")))
@@ -115,9 +110,7 @@ class FdroidScreenshotTest {
             1,
             true
         )
-        application.fakeAccountImporter.enqueue(account)
-        application.fakeBackend.enqueue(
-            account,
+        importDemoAccount(
             PullResult(
                 notes =
                 listOf(
@@ -152,8 +145,6 @@ class FdroidScreenshotTest {
             )
         )
 
-        composeRule.onNodeWithTag("add-account").performClick()
-        composeRule.waitForTag("note-list")
         composeRule.waitForText("Shopping list")
         composeRule.waitForText("#Work")
         composeRule.waitForText("#Planning")
@@ -219,6 +210,54 @@ class FdroidScreenshotTest {
         composeRule.onNodeWithTag("remote-trash").performClick()
         composeRule.waitForTag("trashed-note-3")
         capture("8.png")
+    }
+
+    @Test
+    fun captureMarkdownFeatureScreenshots() {
+        application.component.settings.setNoteEmbedsEnabled(true)
+        application.component.settings.setRenderLatexMath(true)
+        importDemoAccount(
+            PullResult(
+                notes = listOf(
+                    remoteNote(201, "Weekly review", WEEKLY_REVIEW, 1_700_000_300),
+                    remoteNote(202, "Release plan", RELEASE_PLAN, 1_700_000_200),
+                    remoteNote(203, "LaTeX math", LATEX_MATH, 1_700_000_100)
+                ),
+                collectionEtag = "markdown-screenshot-collection",
+                lastModifiedEpochSeconds = 1_700_000_300
+            )
+        )
+
+        composeRule.waitForText("Weekly review")
+        composeRule.onNodeWithText("Weekly review").performClick()
+        composeRule.waitForTag("markdown-view")
+        waitForViewText(R.id.markdown_view, "Test offline sync on Android")
+        capture("12.png")
+
+        composeRule.onNodeWithTag("back-to-note-list").performClick()
+        composeRule.waitForText("LaTeX math")
+        composeRule.onNodeWithText("LaTeX math").performClick()
+        composeRule.waitForTag("markdown-view")
+        waitForViewText(R.id.markdown_view, "Gaussian integral")
+        onView(withId(R.id.markdown_view)).check { view, _ ->
+            val text = (view as TextView).text as Spanned
+            assertEquals(3, text.getSpans(0, text.length, ReplacementSpan::class.java).size)
+        }
+        capture("13.png")
+    }
+
+    private fun importDemoAccount(pull: PullResult) {
+        val account = SingleSignOnAccount(
+            "demo",
+            "demo",
+            "test-token",
+            "https://cloud.example",
+            "nextcloud"
+        )
+        application.fakeAccountImporter.enqueue(account)
+        application.fakeBackend.enqueue(account, pull)
+        composeRule.onNodeWithTag("add-account").performClick()
+        composeRule.waitForTag("note-list")
     }
 
     private fun noteAction(tag: String) {
@@ -339,6 +378,53 @@ class FdroidScreenshotTest {
             > Your notes, your server, your choice.
 
             Learn more at [qownnotes.org](https://www.qownnotes.org/).
+            """.trimIndent()
+
+        val WEEKLY_REVIEW =
+            """
+            # Weekly review
+
+            Keep the release checklist here without copying it out of the release plan.
+
+            ![[Release plan#Next steps]]
+
+            ## Notes for Friday
+
+            Bring feedback from the Android test run.
+            """.trimIndent()
+
+        val RELEASE_PLAN =
+            """
+            # Release plan
+
+            ## Next steps
+
+            - [x] Review the changelog
+            - [ ] Test offline sync on Android
+            - [ ] Publish the release
+
+            ## Release notes
+
+            Summarize the changes for the store listing.
+            """.trimIndent()
+
+        val LATEX_MATH =
+            """
+            # LaTeX math
+
+            Formulas are typeset right in the note preview, even offline.
+
+            ## Euler’s identity
+
+            The imaginary unit ${'$'}i = \sqrt{-1}${'$'} connects five mathematical constants:
+
+            ${'$'}${'$'}e^{i\pi} + 1 = 0${'$'}${'$'}
+
+            ## Gaussian integral
+
+            The area under the Gaussian curve is:
+
+            ${'$'}${'$'}\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}${'$'}${'$'}
             """.trimIndent()
     }
 }

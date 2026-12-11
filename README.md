@@ -75,6 +75,10 @@ the same device. See [`CHANGELOG.md`](CHANGELOG.md) for release details.
 | --- | --- | --- |
 | ![Search and restore note versions](fastlane/metadata/android/en-US/images/phoneScreenshots/9.png) | ![Assign QOwnNotes desktop tags](fastlane/metadata/android/en-US/images/phoneScreenshots/10.png) | ![Manage a password-protected Nextcloud share](fastlane/metadata/android/en-US/images/phoneScreenshots/11.png) |
 
+| Note embeds | Offline LaTeX math |
+| --- | --- |
+| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/12.png" alt="Weekly review with a checklist embedded from the release plan" width="260"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/13.png" alt="Note preview with typeset Euler’s identity and the Gaussian integral" width="260"> |
+
 ## Nextcloud Account Setup
 
 Install the Nextcloud Files Android app, sign in to the desired server there,
@@ -496,18 +500,17 @@ Each stable release must include a store changelog at
 the file exists and is no longer than F-Droid's 500-character limit. Store descriptions and images
 are maintained under `fastlane/metadata/android/en-US/`.
 
-Generate deterministic list, rendered-note, editor, Nextcloud/local-folder setup, Deck browser,
-Deck editor and creation, trash, version search, desktop tag, and sharing screenshots from fixed test data on a
-connected emulator or device with:
+Regenerate the shared F-Droid and README screenshot gallery from fixed test data on a connected
+emulator or device:
 
 ```sh
 just update-fdroid-screenshots
 ```
 
-The focused instrumentation test captures only the application window, hides the keyboard, and
-writes no real account or server data. Device-test CI also captures the images and uploads them with
-the Android test artifacts for review. Run the update recipe before a release when the visible UI
-has changed, review the three PNGs, and commit them with the release.
+If multiple devices are connected, set `ANDROID_SERIAL` to the emulator’s serial from `adb devices`.
+The instrumentation tests capture only the application window and use no real account or server
+data. Device-test CI also uploads the captures with the Android test artifacts for review. When the
+visible UI changes, run the update recipe, review all 13 PNGs, and check them in.
 
 The initial submission still requires a one-time merge request to the
 [`fdroiddata`](https://gitlab.com/fdroid/fdroiddata) repository for
