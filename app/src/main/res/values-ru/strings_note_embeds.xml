@@ -1,0 +1,11 @@
+<resources>
+    <string name="settings_note_embeds">Включить встраивание заметок</string>
+    <string name="settings_note_embeds_description">Показывает встроенные заметки и разделы в предпросмотре Markdown. Обычные вики-ссылки не затрагиваются.</string>
+    <string name="insert_note_embed">Вставить встроенную заметку</string>
+    <string name="toolbar_label_note_embed">Встроить</string>
+    <string name="toolbar_help_note_embed">Показывает другую заметку или один из её разделов в предпросмотре без копирования текста.</string>
+    <string name="note_embed_search">Поиск заметок</string>
+    <string name="note_embed_no_matches">Нет заметок, которые можно встроить.</string>
+    <string name="note_embed_entire_note">Вся заметка</string>
+    <string name="note_embed_choose_another">Выбрать другую заметку</string>
+</resources>

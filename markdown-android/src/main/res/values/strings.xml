@@ -5,4 +5,11 @@
     <string name="encrypted_content_locked">Encrypted content is locked on this device.</string>
     <string name="paste_as_markdown_link">Paste as Markdown link</string>
     <string name="paste_markdown_link_failed">Could not fetch the page title</string>
+    <string name="note_embed_open_source">Open source: %1$s</string>
+    <string name="note_embed_missing">Embedded note not found: %1$s</string>
+    <string name="note_embed_missing_heading">Embedded heading not found: %1$s</string>
+    <string name="note_embed_circular">Circular note embed: %1$s</string>
+    <string name="note_embed_encrypted">Encrypted notes cannot be embedded: %1$s</string>
+    <string name="note_embed_limit">Note embed preview limit reached: %1$s</string>
+    <string name="open_embed_source">Open embed source</string>
 </resources>

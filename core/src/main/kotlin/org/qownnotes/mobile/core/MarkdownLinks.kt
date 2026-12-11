@@ -16,10 +16,34 @@ data class InternalNoteLink(
     val noteName: String,
     val category: String? = null,
     val heading: String? = null,
-    val label: String? = null
+    val label: String? = null,
+    val rootRelative: Boolean = false
 )
 
 data class ResolvedNoteLink(val localId: String, val heading: String?)
+
+/** Desktop-compatible note embeds occupy their own line, not inline image syntax. */
+fun parseNoteEmbed(line: String): InternalNoteLink? {
+    val markup = line.dropWhile { it == ' ' }
+    if (line.length - markup.length > 3) return null
+    val body = markup.trimEnd(' ', '\t', '\r')
+    if (!body.startsWith("![[") || !body.endsWith("]]") || body.length < 6) return null
+    val target = body.substring(3, body.length - 2).trim()
+    val link = parseWikiLink(target.removePrefix("/")) ?: return null
+    if (link.heading?.startsWith('^') == true) return null
+    return link.copy(rootRelative = target.startsWith('/'))
+}
+
+/** Use an exact account-root path so a duplicate title cannot change a picker's selection. */
+fun noteEmbedMarkup(note: NoteListEntry, heading: String? = null): String? {
+    val path = listOf(note.category, note.title).filter(String::isNotEmpty).joinToString("/")
+    val markup = "![[/$path${heading?.let { "#$it" }.orEmpty()}]]"
+    val link = parseNoteEmbed(markup) ?: return null
+    return markup.takeIf {
+        link.noteName == note.title && link.category.orEmpty() == note.category &&
+            link.heading == heading && link.label == null
+    }
+}
 
 fun parseWikiLink(body: String): InternalNoteLink? {
     if (body.any { it == '[' || it == ']' || it == '\n' || it == '\r' }) return null
@@ -55,21 +79,36 @@ fun parseLegacyNoteLink(destination: String): InternalNoteLink? {
     return InternalNoteLink(InternalNoteLinkKind.LEGACY, encodedTarget, heading = heading)
 }
 
-fun parseMarkdownNoteLink(destination: String): InternalNoteLink? {
+fun parseMarkdownNoteLink(
+    destination: String,
+    /** When supplied, resolve a relative file path from this folder, without leaving the account. */
+    sourceCategory: String? = null
+): InternalNoteLink? {
     val uri = runCatching { URI(destination) }.getOrNull() ?: return null
     if (uri.isAbsolute || uri.rawAuthority != null || uri.rawQuery != null) return null
     val target = uri.path?.removePrefix("./") ?: return null
     if (target.startsWith('/') || !target.endsWith(".md", ignoreCase = true)) return null
     val path = target.dropLast(3)
     val parts = path.split('/')
-    if (parts.any { it.isBlank() || it == "." || it == ".." }) return null
+    val parents = if (sourceCategory == null) 0 else parts.takeWhile { it == ".." }.size
+    val relativeParts = parts.drop(parents)
+    if (relativeParts.isEmpty() || relativeParts.any {
+            it.isBlank() || it == "." || it == ".." || '\\' in it || '\u0000' in it
+        }
+    ) {
+        return null
+    }
     val noteName = parts.last()
-    val category = parts.dropLast(1).joinToString("/").ifBlank { null }
+    val sourceParts = sourceCategory.orEmpty().split('/').filter(String::isNotEmpty)
+    if (parents > sourceParts.size) return null
+    val category = (sourceParts.dropLast(parents) + relativeParts.dropLast(1))
+        .joinToString("/").ifBlank { null }
     return InternalNoteLink(
         kind = InternalNoteLinkKind.MARKDOWN,
         noteName = noteName,
         category = category,
-        heading = uri.fragment?.ifBlank { null }
+        heading = uri.fragment?.ifBlank { null },
+        rootRelative = sourceCategory != null
     )
 }
 
@@ -126,6 +165,11 @@ private fun resolveWikiCandidates(
     link: InternalNoteLink
 ): List<NoteListEntry> {
     val titleMatches = notes.filter { it.title.equals(link.noteName, ignoreCase = true) }
+    if (link.rootRelative) {
+        return titleMatches.filter {
+            it.category.equals(link.category.orEmpty(), ignoreCase = true)
+        }
+    }
     val category = link.category ?: return titleMatches
     val relativeCategory = listOf(
         source.category,

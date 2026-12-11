@@ -1,0 +1,9 @@
+<resources>
+    <string name="note_embed_open_source">Quellnotiz öffnen: %1$s</string>
+    <string name="note_embed_missing">Eingebettete Notiz nicht gefunden: %1$s</string>
+    <string name="note_embed_missing_heading">Eingebettete Überschrift nicht gefunden: %1$s</string>
+    <string name="note_embed_circular">Zirkuläre Notizeinbettung: %1$s</string>
+    <string name="note_embed_encrypted">Verschlüsselte Notizen können nicht eingebettet werden: %1$s</string>
+    <string name="note_embed_limit">Vorschaulimit für Notizeinbettungen erreicht: %1$s</string>
+    <string name="open_embed_source">Quellnotiz öffnen</string>
+</resources>

@@ -21,6 +21,7 @@ import io.noties.markwon.core.spans.HeadingSpan
 import io.noties.markwon.core.spans.LinkSpan
 import io.noties.markwon.ext.strikethrough.StrikethroughPlugin
 import io.noties.markwon.ext.tables.TablePlugin
+import io.noties.markwon.ext.tasklist.TaskListItem
 import io.noties.markwon.ext.tasklist.TaskListPlugin
 import io.noties.markwon.ext.tasklist.TaskListSpan
 import io.noties.markwon.image.AsyncDrawableSpan
@@ -37,9 +38,13 @@ import java.util.Locale
 import java.util.WeakHashMap
 import java.util.concurrent.Executors
 import org.commonmark.node.AbstractVisitor
+import org.commonmark.node.Heading
 import org.commonmark.node.Image
+import org.commonmark.node.Node
 import org.commonmark.parser.Parser
 import org.qownnotes.mobile.core.InternalNoteLink
+import org.qownnotes.mobile.core.Note
+import org.qownnotes.mobile.core.NoteListEntry
 import org.qownnotes.mobile.core.ResolvedNoteLink
 import org.qownnotes.mobile.core.isSafeExternalUrl
 import org.qownnotes.mobile.core.parseLegacyNoteLink
@@ -87,6 +92,14 @@ class MarkdownRenderer private constructor(
             MarkdownRenderer(context, imageSchemeHandler, null)
     }
 
+    suspend fun prepareNoteEmbeds(
+        host: Note,
+        accountNotes: List<NoteListEntry>,
+        load: suspend (String) -> NoteEmbedSource?
+    ): PreparedNoteEmbeds? = NoteEmbedBuilder(textMarkwon::parse, accountNotes, load) { id, title ->
+        applicationContext.getString(id, title)
+    }.build(host)
+
     fun render(
         view: AppCompatTextView,
         markdown: String,
@@ -107,18 +120,28 @@ class MarkdownRenderer private constructor(
         attachmentApiPath: String = "/index.php/apps/notes/api/v1.4/attachment/",
         category: String = "",
         localImages: Map<String, File> = emptyMap(),
-        onImageClick: ((NoteImage) -> Unit)? = null
+        onImageClick: ((NoteImage) -> Unit)? = null,
+        noteEmbeds: PreparedNoteEmbeds? = null,
+        onEmbeddedAttachmentLink: (localId: String, path: String) -> Unit = { _, _ -> }
     ) {
         val selectionStart = view.selectionStart
         val selectionEnd = view.selectionEnd
-        attachmentDestinationProcessor.setNoteContext(remoteId, attachmentApiPath, localImages)
+        val preview = noteEmbeds?.takeIf { it.hostContent == markdown }
+        attachmentDestinationProcessor.setNoteContext(
+            remoteId,
+            attachmentApiPath,
+            localImages,
+            preview?.images.orEmpty()
+        )
         attachmentSchemeHandler?.accountName = accountName
         linkHandlers[view] = LinkHandlers(
             resolveInternalLink,
             onInternalLink,
             onAttachmentLink,
             onExternalLink,
-            category
+            category,
+            preview?.links.orEmpty(),
+            onEmbeddedAttachmentLink
         )
         // Reading a note includes taking text out of it, and copying needs a selection. This is
         // applied before the Markdown because `setTextIsSelectable` re-sets both the text and the
@@ -133,14 +156,30 @@ class MarkdownRenderer private constructor(
         }
         val markwon = if (loadRemoteImages) imageMarkwon else textMarkwon
         val renderedMarkdown = safeMarkdown.withoutFrontmatter().withInternalLinks()
-        markwon.setMarkdown(view, renderedMarkdown)
+        val document = preview?.document
+        val origins = preview?.blockOrigins()
+        if (document == null) {
+            markwon.setMarkdown(view, renderedMarkdown)
+        } else {
+            markwon.setParsedMarkdown(view, markwon.render(document))
+        }
         // Parsed again only if the reader copies a selection that includes a table.
-        (view as? RenderedMarkdownView)?.tableRows =
-            { renderedTableRows(markwon, renderedMarkdown) }
+        (view as? RenderedMarkdownView)?.tableRows = {
+            if (document == null) {
+                renderedTableRows(markwon, renderedMarkdown)
+            } else {
+                renderedTableRows(document)
+            }
+        }
         if (onImageClick != null) {
             // Matching images to their source takes another parse, so it waits for a tap.
             val sources = lazy {
-                if (encryption.blockCount == 0) markwon.renderedImageSources(markdown) else null
+                if (encryption.blockCount == 0) {
+                    val hostImages = markwon.renderedImageSources(markdown)
+                    if (origins == null) hostImages else origins.images.withHostSources(hostImages)
+                } else {
+                    null
+                }
             }
             attachImageSpans(view, sources, onImageClick)
         }
@@ -159,11 +198,18 @@ class MarkdownRenderer private constructor(
                 Selection.removeSelection(text)
             }
         }
-        styleBrokenInternalLinks(view, resolveInternalLink)
+        styleBrokenInternalLinks(view, linkHandlers.getValue(view))
         val taskSources = if (encryption.blockCount == 0 &&
             (onTaskToggle != null || onTaskMove != null || onTaskDelete != null)
         ) {
-            markwon.renderedTaskSources(encryption.markdown)
+            val hostTasks = markwon.renderedTaskSources(encryption.markdown)
+            if (origins == null) {
+                hostTasks
+            } else {
+                origins.tasks.withHostSources(hostTasks.sourceIndices)?.let {
+                    RenderedTaskSources(it, hostTasks.siblingGroups)
+                }
+            }
         } else {
             null
         }
@@ -179,7 +225,7 @@ class MarkdownRenderer private constructor(
             )
         }
         if (heading != null) {
-            view.post { onHeadingPositioned(findHeadingTop(view, heading)) }
+            view.post { onHeadingPositioned(findHeadingTop(view, heading, origins?.headings)) }
         }
     }
 
@@ -212,6 +258,9 @@ class MarkdownRenderer private constructor(
                         builder.imageDestinationProcessor(attachmentDestinationProcessor)
                         builder.linkResolver { view, destination ->
                             when {
+                                destination.startsWith(EMBED_SCHEME) -> {
+                                    dispatchEmbedLink(view, destination)
+                                }
                                 destination.startsWith(WIKI_SCHEME) -> {
                                     dispatchInternalLink(view, destination)
                                 }
@@ -266,6 +315,15 @@ class MarkdownRenderer private constructor(
         parseInternalLink(destination)?.let(handler.resolveInternal)?.let(handler.openInternal)
     }
 
+    private fun dispatchEmbedLink(view: android.view.View, destination: String) {
+        val handler = (view as? AppCompatTextView)?.let { linkHandlers[it] } ?: return
+        when (val link = handler.embeds[destination]) {
+            is EmbedLink.Internal -> link.target?.let(handler.openInternal)
+            is EmbedLink.Attachment -> handler.openEmbeddedAttachment(link.localId, link.path)
+            null -> Unit
+        }
+    }
+
     private fun dispatchAttachmentLink(view: android.view.View, destination: String) {
         val textView = view as? AppCompatTextView ?: return
         val handler = linkHandlers[textView] ?: return
@@ -317,14 +375,39 @@ private class AttachmentDestinationProcessor(
 
     @Volatile private var localImages: Map<String, File> = emptyMap()
 
-    fun setNoteContext(remoteId: Long?, attachmentApiPath: String, localImages: Map<String, File>) {
+    @Volatile private var embedImages: Map<String, EmbedImage> = emptyMap()
+
+    fun setNoteContext(
+        remoteId: Long?,
+        attachmentApiPath: String,
+        localImages: Map<String, File>,
+        embedImages: Map<String, EmbedImage>
+    ) {
         this.remoteId = remoteId
         this.attachmentApiPath = attachmentApiPath
         this.localImages = localImages
+        this.embedImages = embedImages
     }
 
     override fun process(destination: String): String {
+        if (destination.startsWith(EMBED_SCHEME)) {
+            val image = embedImages[destination] ?: return BLOCKED_IMAGE_DESTINATION
+            return attachment(
+                image.destination,
+                image.source.note.remoteId,
+                image.source.localImages
+            )
+        }
+        if (destination == BLOCKED_IMAGE_DESTINATION) return destination
         canonicalSafeImageDestination(destination)?.let { return it }
+        return attachment(destination, remoteId, localImages)
+    }
+
+    private fun attachment(
+        destination: String,
+        remoteId: Long?,
+        localImages: Map<String, File>
+    ): String {
         val remote = nextcloudAttachmentDestination(destination, remoteId, attachmentApiPath)
         localImages[destination]?.let { return localImageSchemeHandler.register(it, remote) }
         return remote ?: BLOCKED_IMAGE_DESTINATION
@@ -398,14 +481,17 @@ private fun attachImageSpans(
     }
 }
 
-private const val BLOCKED_IMAGE_DESTINATION = "qon-blocked-image:blocked"
+internal const val BLOCKED_IMAGE_DESTINATION = "qon-blocked-image:blocked"
+internal const val EMBED_SCHEME = "qon-embed:"
 
 private data class LinkHandlers(
     val resolveInternal: (InternalNoteLink) -> ResolvedNoteLink?,
     val openInternal: (ResolvedNoteLink) -> Unit,
     val openAttachment: (String) -> Unit,
     val openExternal: (String) -> Boolean,
-    val category: String
+    val category: String,
+    val embeds: Map<String, EmbedLink>,
+    val openEmbeddedAttachment: (String, String) -> Unit
 )
 
 /**
@@ -419,14 +505,16 @@ private fun AppCompatTextView.enableTextSelection() {
     setTextIsSelectable(true)
 }
 
-private fun styleBrokenInternalLinks(
-    view: AppCompatTextView,
-    resolveInternalLink: (InternalNoteLink) -> ResolvedNoteLink?
-) {
+private fun styleBrokenInternalLinks(view: AppCompatTextView, handler: LinkHandlers) {
     val text = view.text as? Spannable ?: return
     text.getSpans(0, text.length, LinkSpan::class.java).forEach { span ->
-        val link = parseInternalLink(span.link) ?: return@forEach
-        if (resolveInternalLink(link) != null) return@forEach
+        val embed = handler.embeds[span.link]
+        if (embed is EmbedLink.Internal) {
+            if (embed.target != null) return@forEach
+        } else {
+            val link = parseInternalLink(span.link) ?: return@forEach
+            if (handler.resolveInternal(link) != null) return@forEach
+        }
         val start = text.getSpanStart(span)
         val end = text.getSpanEnd(span)
         val flags = text.getSpanFlags(span)
@@ -442,10 +530,21 @@ internal class BrokenInternalLinkSpan(private val color: Int) : CharacterStyle()
     }
 }
 
-internal fun findHeadingTop(view: AppCompatTextView, requestedHeading: String): Int? {
+internal fun findHeadingTop(
+    view: AppCompatTextView,
+    requestedHeading: String,
+    hostHeadings: List<Boolean>? = null
+): Int? {
     val text = view.text as? Spanned ?: return null
     val requestedSlug = requestedHeading.headingSlug()
-    val heading = text.getSpans(0, text.length, HeadingSpan::class.java).firstOrNull { span ->
+    val spans = text.getSpans(0, text.length, HeadingSpan::class.java).sortedBy(text::getSpanStart)
+    val candidates = if (hostHeadings == null) {
+        spans
+    } else {
+        if (spans.size != hostHeadings.size) return null
+        spans.filterIndexed { index, _ -> hostHeadings[index] }
+    }
+    val heading = candidates.firstOrNull { span ->
         text.subSequence(text.getSpanStart(span), text.getSpanEnd(span)).toString()
             .headingSlug() == requestedSlug
     } ?: return null
@@ -453,12 +552,14 @@ internal fun findHeadingTop(view: AppCompatTextView, requestedHeading: String): 
     return layout.getLineTop(layout.getLineForOffset(text.getSpanStart(heading)))
 }
 
-private fun parseInternalLink(destination: String): InternalNoteLink? =
-    if (destination.startsWith(WIKI_SCHEME)) {
-        decodeWikiLink(destination)
-    } else {
-        parseLegacyNoteLink(destination) ?: parseMarkdownNoteLink(destination)
-    }
+internal fun parseInternalLink(
+    destination: String,
+    sourceCategory: String? = null
+): InternalNoteLink? = if (destination.startsWith(WIKI_SCHEME)) {
+    decodeWikiLink(destination)
+} else {
+    parseLegacyNoteLink(destination) ?: parseMarkdownNoteLink(destination, sourceCategory)
+}
 
 private fun AppCompatTextView.brokenLinkColor(): Int =
     themeColor(android.R.attr.colorError, Color.RED)
@@ -475,7 +576,7 @@ private fun AppCompatTextView.themeColor(attribute: Int, fallback: Int): Int {
     return if (value.resourceId != 0) context.getColor(value.resourceId) else value.data
 }
 
-private fun String.headingSlug(): String = lowercase(Locale.ROOT).trim()
+internal fun String.headingSlug(): String = lowercase(Locale.ROOT).trim()
     .replace(Regex("[^\\p{L}\\p{N}\\s-]"), "")
     .replace(Regex("[\\s-]+"), "-")
 
@@ -538,7 +639,9 @@ private class InternalLinkPreprocessor {
             }
             if (codeDelimiterLength == 0) {
                 if (character == '<') insideHtml = true
-                if (!insideHtml && !isEscaped(index) && startsWith("[[", index)) {
+                if (!insideHtml && !isEscaped(index) && startsWith("[[", index) &&
+                    getOrNull(index - 1) != '!'
+                ) {
                     val end = indexOf("]]", index + 2)
                     if (end >= 0) {
                         val body = substring(index + 2, end)
@@ -625,6 +728,36 @@ internal fun String.withoutFrontmatter(): String {
     if (!startsWith("---\n")) return this
     val end = indexOf("\n---\n", startIndex = 4)
     return if (end < 0) this else substring(end + 5)
+}
+
+private data class BlockOrigins(
+    val tasks: List<Boolean>,
+    val images: List<Boolean>,
+    val headings: List<Boolean>
+)
+
+private fun PreparedNoteEmbeds.blockOrigins(): BlockOrigins {
+    val tasks = mutableListOf<Boolean>()
+    val images = mutableListOf<Boolean>()
+    val headings = mutableListOf<Boolean>()
+    fun visit(node: Node, inHost: Boolean) {
+        val host = inHost && node !in quotes
+        when (node) {
+            is TaskListItem -> tasks += host
+            is Image -> if (!node.isInTable()) images += host
+            is Heading -> headings += host
+        }
+        node.children().forEach { visit(it, host) }
+    }
+    visit(document, true)
+    return BlockOrigins(tasks, images, headings)
+}
+
+/** Keep host actions attached only to proven host positions; embedded content is read-only. */
+private fun List<Boolean>.withHostSources(indices: List<Int?>): List<Int?>? {
+    if (count { it } != indices.size) return null
+    var hostIndex = 0
+    return map { if (it) indices[hostIndex++] else null }
 }
 
 fun toggleTaskListItem(markdown: String, taskIndex: Int): String? {

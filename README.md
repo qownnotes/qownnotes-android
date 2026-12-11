@@ -42,8 +42,8 @@ local, Nextcloud, and remote-image data are handled.
   and background upload of M4A attachments. Recording requires microphone permission and stops
   when the recording screen is left; each recording is limited to 10 MiB. Recordings can be played
   back before saving, and audio links in notes play in the app or another app of your choice.
-- Render CommonMark and GitHub Flavored Markdown, QOwnNotes task states, wiki links, legacy
-  `note://` links, tables, fenced code, and safe remote images.
+- Render CommonMark and GitHub Flavored Markdown, QOwnNotes task states, wiki links, note embeds,
+  legacy `note://` links, tables, fenced code, and safe remote images.
 - Edit highlighted Markdown source with formatting actions, undo and redo, cursor preservation, and
   local draft persistence.
 - Insert web links from a clipboard-prefilled dialog with automatic page titles and editable labels.

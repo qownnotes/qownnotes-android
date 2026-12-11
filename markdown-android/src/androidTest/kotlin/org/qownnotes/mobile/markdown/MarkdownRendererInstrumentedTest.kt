@@ -27,6 +27,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -35,7 +36,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.qownnotes.mobile.core.InternalNoteLink
+import org.qownnotes.mobile.core.Note
 import org.qownnotes.mobile.core.ResolvedNoteLink
+import org.qownnotes.mobile.core.SyncState
 
 @RunWith(AndroidJUnit4::class)
 class MarkdownRendererInstrumentedTest {
@@ -97,6 +100,8 @@ class MarkdownRendererInstrumentedTest {
                 | A | B |
                 [[Wiki]]
                 <!-- comment -->
+
+                ![[Source#Heading]]
             """.trimIndent()
         val changed = CountDownLatch(1)
         lateinit var view: MarkdownEditText
@@ -178,6 +183,61 @@ class MarkdownRendererInstrumentedTest {
         }
 
         assertEquals(expected, opened)
+    }
+
+    @Test
+    fun renderedEmbedsAreReadOnlyWithoutDisablingHostTasksAndUseTheSourceForAttachments() {
+        val project = Note(
+            localId = "project",
+            accountId = "account",
+            remoteId = 42,
+            title = "Project",
+            content = "# Project\n\n- [ ] Embedded\n\n[Manual](../attachments/manual.pdf)\n\n" +
+                "![Embedded photo](../media/photo.jpg)",
+            category = "Work",
+            modifiedAtEpochSeconds = 1,
+            syncState = SyncState.SYNCHRONIZED
+        )
+        val host = project.copy(
+            localId = "host",
+            remoteId = 7,
+            title = "Host",
+            content = "- [ ] First\n\n![[/Work/Project]]\n\n- [ ] Last\n\n![Mine](media/mine.jpg)",
+            category = ""
+        )
+        val renderer = MarkdownRenderer(instrumentation.targetContext)
+        val preview = runBlocking {
+            renderer.prepareNoteEmbeds(host, listOf(project)) { NoteEmbedSource(project) }
+        }
+        val toggles = mutableListOf<Int>()
+        var opened: Pair<String, String>? = null
+        instrumentation.runOnMainSync {
+            val view = textView()
+            renderer.render(
+                view,
+                host.content,
+                remoteId = host.remoteId,
+                loadRemoteImages = true,
+                noteEmbeds = requireNotNull(preview),
+                onTaskToggle = toggles::add,
+                onImageClick = {},
+                onEmbeddedAttachmentLink = { id, path -> opened = id to path }
+            )
+            val text = view.text as Spanned
+            assertTrue(text.contains("Embedded"))
+            assertEquals(3, text.renderedTaskSpans().size)
+            text.getSpans(0, text.length, TaskToggleSpan::class.java)
+                .sortedBy(text::getSpanStart).forEach { it.toggle(it.index) }
+            text.getSpans(0, text.length, LinkSpan::class.java).single {
+                text.subSequence(text.getSpanStart(it), text.getSpanEnd(it)).toString() == "Manual"
+            }.onClick(view)
+            val images = text.getSpans(0, text.length, NoteImageSpan::class.java)
+                .sortedBy(text::getSpanStart)
+            assertEquals(listOf(null, 0), images.map { it.sourceIndex() })
+            assertTrue(images.first().image.drawable.destination.contains("/attachment/42?"))
+        }
+        assertEquals(listOf(0, 1), toggles)
+        assertEquals("project" to "../attachments/manual.pdf", opened)
     }
 
     @Test

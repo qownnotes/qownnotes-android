@@ -1,0 +1,9 @@
+<resources>
+    <string name="note_embed_open_source">Otwórz notatkę źródłową: %1$s</string>
+    <string name="note_embed_missing">Nie znaleziono osadzonej notatki: %1$s</string>
+    <string name="note_embed_missing_heading">Nie znaleziono osadzonego nagłówka: %1$s</string>
+    <string name="note_embed_circular">Cykliczne odwołanie między osadzonymi notatkami: %1$s</string>
+    <string name="note_embed_encrypted">Nie można osadzać zaszyfrowanych notatek: %1$s</string>
+    <string name="note_embed_limit">Osiągnięto limit osadzonych notatek w podglądzie: %1$s</string>
+    <string name="open_embed_source">Otwórz notatkę źródłową</string>
+</resources>

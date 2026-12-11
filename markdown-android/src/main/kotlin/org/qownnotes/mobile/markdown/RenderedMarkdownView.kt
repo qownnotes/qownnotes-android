@@ -74,7 +74,10 @@ class RenderedMarkdownView(context: Context) : AppCompatTextView(context) {
  * The plain text of each table row's cells, in the order Markwon renders a `TableRowSpan` for
  * them. [markdown] must be exactly what was rendered with [markwon].
  */
-internal fun renderedTableRows(markwon: Markwon, markdown: String): List<List<String>> {
+internal fun renderedTableRows(markwon: Markwon, markdown: String): List<List<String>> =
+    renderedTableRows(markwon.parse(markdown))
+
+internal fun renderedTableRows(document: Node): List<List<String>> {
     val rows = mutableListOf<List<String>>()
     fun visit(node: Node) {
         if (node is TableRow) {
@@ -84,13 +87,13 @@ internal fun renderedTableRows(markwon: Markwon, markdown: String): List<List<St
         }
         node.children().forEach(::visit)
     }
-    visit(markwon.parse(markdown))
+    visit(document)
     return rows
 }
 
-private fun Node.children(): List<Node> = generateSequence(firstChild) { it.next }.toList()
+internal fun Node.children(): List<Node> = generateSequence(firstChild) { it.next }.toList()
 
-private fun Node.plainText(): String {
+internal fun Node.plainText(): String {
     val output = StringBuilder()
     fun collect(node: Node) {
         when (node) {

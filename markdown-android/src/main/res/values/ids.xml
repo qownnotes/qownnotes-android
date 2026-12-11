@@ -1,3 +1,4 @@
 <resources>
+    <item name="open_embed_source" type="id" />
     <item name="paste_as_markdown_link" type="id" />
 </resources>

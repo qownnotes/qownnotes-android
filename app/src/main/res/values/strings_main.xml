@@ -101,6 +101,8 @@
     <string name="settings_shrink_annotated_images">Annotated images</string>
     <string name="settings_shrink_annotated_images_description">Copies saved after drawing on an image</string>
     <string name="settings_show_toolbar_labels_description">Show a short name below each editor toolbar icon.</string>
+    <string name="settings_note_embeds">Enable note embeds</string>
+    <string name="settings_note_embeds_description">Show note and heading embeds in the Markdown preview. Regular wiki links are unaffected.</string>
     <string name="settings_bookmarks_file">Bookmarks file</string>
     <string name="settings_bookmarks_file_invalid">Use a relative path ending in .md</string>
     <string name="settings_bookmarks_file_examples">Examples: Bookmarks.md or Work/Bookmarks.md</string>
@@ -244,6 +246,11 @@
     <string name="take_photo">Take photo</string>
     <string name="image_attaching">Attaching image…</string>
     <string name="photo_attaching">Attaching photo…</string>
+    <string name="insert_note_embed">Insert note embed</string>
+    <string name="note_embed_search">Search notes</string>
+    <string name="note_embed_no_matches">No embeddable notes found.</string>
+    <string name="note_embed_entire_note">Entire note</string>
+    <string name="note_embed_choose_another">Choose another note</string>
     <string name="camera_photo_description">photo</string>
     <string name="insert_date">Insert date</string>
     <string name="insert_date_time">Insert date and time</string>
@@ -262,6 +269,7 @@
     <string name="toolbar_label_indent">Indent</string>
     <string name="toolbar_label_outdent">Outdent</string>
     <string name="toolbar_label_link">Link</string>
+    <string name="toolbar_label_note_embed">Embed</string>
     <string name="toolbar_label_image">Image</string>
     <string name="toolbar_label_camera">Photo</string>
     <string name="toolbar_label_date">Date</string>
@@ -286,6 +294,7 @@
     <string name="toolbar_help_indent">Move the current or selected lines 4 spaces to the right, for example to nest a list item.</string>
     <string name="toolbar_help_outdent">Move the current or selected lines up to 4 spaces back to the left.</string>
     <string name="toolbar_help_link">Add a web link. Selected text becomes the link title, and a copied web address is filled in.</string>
+    <string name="toolbar_help_note_embed">Show another note or one of its heading sections in the preview without copying its content.</string>
     <string name="toolbar_help_image">Choose an image, attach it to the note, and insert it at the cursor.</string>
     <string name="toolbar_help_camera">Take a photo with the camera, attach it to the note, and insert it at the cursor. Photos are reduced as set in the settings.</string>
     <string name="toolbar_help_date">Insert today\'s date, such as %1$s.</string>

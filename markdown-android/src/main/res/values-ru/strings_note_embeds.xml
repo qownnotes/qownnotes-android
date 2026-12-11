@@ -1,0 +1,9 @@
+<resources>
+    <string name="note_embed_open_source">Открыть исходную заметку: %1$s</string>
+    <string name="note_embed_missing">Встроенная заметка не найдена: %1$s</string>
+    <string name="note_embed_missing_heading">Заголовок встроенного раздела не найден: %1$s</string>
+    <string name="note_embed_circular">Циклическая ссылка между встроенными заметками: %1$s</string>
+    <string name="note_embed_encrypted">Нельзя встраивать зашифрованные заметки: %1$s</string>
+    <string name="note_embed_limit">Достигнут предел встраивания заметок в предпросмотре: %1$s</string>
+    <string name="open_embed_source">Открыть исходную заметку</string>
+</resources>

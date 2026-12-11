@@ -1,0 +1,11 @@
+<resources>
+    <string name="settings_note_embeds">启用笔记嵌入</string>
+    <string name="settings_note_embeds_description">在 Markdown 预览中显示嵌入的笔记和章节。普通维基链接不受影响。</string>
+    <string name="insert_note_embed">插入嵌入笔记</string>
+    <string name="toolbar_label_note_embed">嵌入</string>
+    <string name="toolbar_help_note_embed">在预览中显示另一篇笔记或其中的一个章节，而无需复制内容。</string>
+    <string name="note_embed_search">搜索笔记</string>
+    <string name="note_embed_no_matches">未找到可嵌入的笔记。</string>
+    <string name="note_embed_entire_note">整篇笔记</string>
+    <string name="note_embed_choose_another">选择其他笔记</string>
+</resources>

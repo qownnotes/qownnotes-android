@@ -2525,6 +2525,81 @@ class AppLaunchTest {
     }
 
     @Test
+    fun noteEmbedPickerStoresOnlyMarkupAndPreviewTracksItsSource() {
+        val account = testAccount("alice")
+        // Change the source beyond the note-list excerpt to exercise the body observer.
+        val padding = "x".repeat(520)
+        val initialProject = "# Project\n\nOutside section $padding\n\n## Next steps\n\n" +
+            "First version\n\n## Later\n\nNot embedded"
+        application.fakeAccountImporter.enqueue(account)
+        application.fakeBackend.enqueue(
+            account,
+            PullResult(
+                notes = listOf(
+                    RemoteNote(42, "host", "Weekly review", "# Weekly review", "", 10),
+                    RemoteNote(43, "source", "Project", initialProject, "Work", 10)
+                ),
+                collectionEtag = "collection",
+                lastModifiedEpochSeconds = 10
+            )
+        )
+        accountAction("add-account")
+        composeRule.waitForText("Weekly review")
+        val notes = runBlocking { notesOf("alice").associateBy { it.title } }
+        val hostId = notes.getValue("Weekly review").localId
+        val projectId = notes.getValue("Project").localId
+        composeRule.onNodeWithText("Weekly review").performClick()
+        composeRule.enterEditMode()
+        onView(withId(R.id.markdown_editor)).perform(click())
+        composeRule.runOnUiThread {
+            composeRule.activity.findViewById<android.widget.EditText>(R.id.markdown_editor)
+                .let { it.setSelection(it.length()) }
+        }
+        composeRule.onNodeWithTag("insert-note-embed").performScrollTo().performClick()
+        composeRule.onNodeWithTag("note-embed-search").performTextInput("Proje")
+        composeRule.onNodeWithText("Project").performClick()
+        composeRule.waitForText("Next steps")
+        composeRule.onNodeWithText("Next steps").performClick()
+        awaitEditorText("![[/Work/Project#Next steps]]")
+        composeRule.onNodeWithTag("finish-editing").performClick()
+        composeRule.waitForTag("markdown-view")
+
+        fun awaitPreview(fragment: String) {
+            composeRule.waitUntil(timeoutMillis = 10_000) {
+                runCatching {
+                    onView(withId(R.id.markdown_view)).check { view, _ ->
+                        val text = (view as android.widget.TextView).text.toString()
+                        assertTrue(text.contains(fragment))
+                        assertFalse(text.contains("Outside section"))
+                        assertFalse(text.contains("Not embedded"))
+                    }
+                }.isSuccess
+            }
+        }
+        awaitPreview("First version")
+        runBlocking {
+            val saved = application.component.noteRepository.get(hostId)!!.content
+            assertEquals("# Weekly review\n\n![[/Work/Project#Next steps]]\n", saved)
+            val project = application.component.noteRepository.get(projectId)!!
+            application.component.noteRepository.save(
+                project.copy(content = project.content.replace("First version", "Second version"))
+            )
+        }
+        awaitPreview("Second version")
+        application.component.settings.setNoteEmbedsEnabled(false)
+        awaitPreview("![[/Work/Project#Next steps]]")
+        application.component.settings.setNoteEmbedsEnabled(true)
+        awaitPreview("Second version")
+        onView(withId(R.id.markdown_view)).check { view, _ ->
+            val text = (view as android.widget.TextView).text as android.text.Spanned
+            val link = text.getSpans(0, text.length, android.text.style.ClickableSpan::class.java)
+                .single()
+            link.onClick(view)
+        }
+        composeRule.waitForText("Project")
+    }
+
+    @Test
     fun detectedDeckSupportCreatesACardFromTheSelectionAndLinksIt() {
         val account = importAccount("alice", "Existing note", "etag-1", 10)
         application.fakeBackend.deckBoards = listOf(

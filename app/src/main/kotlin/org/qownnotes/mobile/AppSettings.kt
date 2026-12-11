@@ -151,6 +151,17 @@ class AppSettings(context: Context, name: String = PREFERENCES) {
         mutableShowEditorToolbarLabels.value = enabled
     }
 
+    private val mutableNoteEmbedsEnabled =
+        MutableStateFlow(preferences.getBoolean(NOTE_EMBEDS_ENABLED, true))
+
+    val noteEmbedsEnabled: StateFlow<Boolean> = mutableNoteEmbedsEnabled.asStateFlow()
+
+    fun setNoteEmbedsEnabled(enabled: Boolean) {
+        if (enabled == mutableNoteEmbedsEnabled.value) return
+        preferences.edit().putBoolean(NOTE_EMBEDS_ENABLED, enabled).apply()
+        mutableNoteEmbedsEnabled.value = enabled
+    }
+
     private val mutableRemoveEditedTrailingSpaces =
         MutableStateFlow(preferences.getBoolean(REMOVE_EDITED_TRAILING_SPACES, false))
 
@@ -555,6 +566,7 @@ class AppSettings(context: Context, name: String = PREFERENCES) {
         const val ASK_FOR_NEW_NOTE_NAME = "askForNewNoteName"
         const val COMPACT_NOTE_LIST = "compactNoteList"
         const val SHOW_EDITOR_TOOLBAR_LABELS = "showEditorToolbarLabels"
+        const val NOTE_EMBEDS_ENABLED = "noteEmbedsEnabled"
         const val REMOVE_EDITED_TRAILING_SPACES = "removeEditedTrailingSpaces"
         const val EDITOR_TOOLBAR_HINT_DISMISSED = "editorToolbarHintDismissed"
         const val INSERT_DATE_FORMAT = "insertDateFormat"

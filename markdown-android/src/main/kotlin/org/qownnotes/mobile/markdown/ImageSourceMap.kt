@@ -37,7 +37,7 @@ internal fun Markwon.renderedImageSources(markdown: String): List<Int?> {
     return sources
 }
 
-private fun Node.isInTable(): Boolean {
+internal fun Node.isInTable(): Boolean {
     var node = parent
     while (node != null) {
         if (node is TableBlock) return true

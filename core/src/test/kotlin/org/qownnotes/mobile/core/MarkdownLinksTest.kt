@@ -139,6 +139,39 @@ class MarkdownLinksTest {
     }
 
     @Test
+    fun embedPickerUsesExactAccountRootPathsWithoutChangingRegularWikiLinks() {
+        val source = note("source", "Source", "projects", 1)
+        val otherAccount = note("outside", "Target", "", 100, accountId = "other")
+        val root = note("root", "Target", "", 20)
+        val nearby = note("nearby", "Target", "projects", 10)
+        val child = note("child", "Target", "projects/android", 5)
+        val notes = listOf(otherAccount, root, nearby, child)
+        fun resolve(markup: String) =
+            resolveInternalNoteLink(source, notes, parseNoteEmbed(markup)!!)
+
+        assertEquals(ResolvedNoteLink("nearby", null), resolve("![[Target]]"))
+        assertEquals(ResolvedNoteLink("child", null), resolve("![[android/Target]]"))
+        assertEquals("![[/Target#Next steps]]", noteEmbedMarkup(root, "Next steps"))
+        assertEquals(ResolvedNoteLink("root", "Next steps"), resolve("![[/Target#Next steps]]"))
+        assertEquals(ResolvedNoteLink("child", null), resolve("![[/projects/android/Target]]"))
+        assertNull(parseWikiLink("/Target"))
+    }
+
+    @Test
+    fun rejectsMalformedAndInlineEmbedMarkup() {
+        listOf(
+            "before ![[Target]]",
+            "![[Target]] after",
+            "    ![[Target]]",
+            "\\![[Target]]",
+            "![[../Target]]",
+            "![[//Target]]",
+            "![[Target#^block-id]]",
+            "![[Target]] ![[Other]]"
+        ).forEach { assertNull(it, parseNoteEmbed(it)) }
+    }
+
+    @Test
     fun resolvesMarkdownLinksWithinTheCurrentCategory() {
         val source = note("source", "Source", "projects", 1)
         val root = note("root", "QOwnNotes", "", 20)

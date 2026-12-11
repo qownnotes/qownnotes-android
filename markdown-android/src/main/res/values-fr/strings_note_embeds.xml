@@ -1,0 +1,9 @@
+<resources>
+    <string name="note_embed_open_source">Ouvrir la note source : %1$s</string>
+    <string name="note_embed_missing">Note intégrée introuvable : %1$s</string>
+    <string name="note_embed_missing_heading">Titre de section intégré introuvable : %1$s</string>
+    <string name="note_embed_circular">Référence circulaire entre notes intégrées : %1$s</string>
+    <string name="note_embed_encrypted">Impossible d’intégrer des notes chiffrées : %1$s</string>
+    <string name="note_embed_limit">Limite des notes intégrées dans l’aperçu atteinte : %1$s</string>
+    <string name="open_embed_source">Ouvrir la note source</string>
+</resources>

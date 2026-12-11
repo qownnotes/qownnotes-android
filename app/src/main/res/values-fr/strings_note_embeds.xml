@@ -1,0 +1,11 @@
+<resources>
+    <string name="settings_note_embeds">Activer les notes intégrées</string>
+    <string name="settings_note_embeds_description">Affiche les notes et sections intégrées dans l’aperçu Markdown. Les liens wiki ordinaires restent inchangés.</string>
+    <string name="insert_note_embed">Insérer une note intégrée</string>
+    <string name="toolbar_label_note_embed">Intégrer</string>
+    <string name="toolbar_help_note_embed">Affiche une autre note ou l’une de ses sections dans l’aperçu sans en copier le contenu.</string>
+    <string name="note_embed_search">Rechercher des notes</string>
+    <string name="note_embed_no_matches">Aucune note pouvant être intégrée n’a été trouvée.</string>
+    <string name="note_embed_entire_note">Note entière</string>
+    <string name="note_embed_choose_another">Choisir une autre note</string>
+</resources>

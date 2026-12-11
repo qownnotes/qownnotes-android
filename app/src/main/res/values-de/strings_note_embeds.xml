@@ -1,0 +1,11 @@
+<resources>
+    <string name="settings_note_embeds">Notizeinbettungen aktivieren</string>
+    <string name="settings_note_embeds_description">Zeigt eingebettete Notizen und Abschnitte in der Markdown-Vorschau an. Normale Wiki-Links bleiben unverändert.</string>
+    <string name="insert_note_embed">Notizeinbettung einfügen</string>
+    <string name="toolbar_label_note_embed">Einbetten</string>
+    <string name="toolbar_help_note_embed">Zeigt eine andere Notiz oder einen ihrer Abschnitte in der Vorschau an, ohne den Inhalt zu kopieren.</string>
+    <string name="note_embed_search">Notizen suchen</string>
+    <string name="note_embed_no_matches">Keine einbettbaren Notizen gefunden.</string>
+    <string name="note_embed_entire_note">Ganze Notiz</string>
+    <string name="note_embed_choose_another">Andere Notiz auswählen</string>
+</resources>

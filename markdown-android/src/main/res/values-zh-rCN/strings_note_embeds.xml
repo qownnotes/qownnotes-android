@@ -1,0 +1,9 @@
+<resources>
+    <string name="note_embed_open_source">打开源笔记：%1$s</string>
+    <string name="note_embed_missing">找不到嵌入的笔记：%1$s</string>
+    <string name="note_embed_missing_heading">找不到嵌入的章节标题：%1$s</string>
+    <string name="note_embed_circular">笔记嵌入存在循环引用：%1$s</string>
+    <string name="note_embed_encrypted">无法嵌入加密笔记：%1$s</string>
+    <string name="note_embed_limit">已达到预览中的笔记嵌入限制：%1$s</string>
+    <string name="open_embed_source">打开源笔记</string>
+</resources>

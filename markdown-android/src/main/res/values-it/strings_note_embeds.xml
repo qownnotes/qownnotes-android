@@ -1,0 +1,9 @@
+<resources>
+    <string name="note_embed_open_source">Apri la nota di origine: %1$s</string>
+    <string name="note_embed_missing">Nota incorporata non trovata: %1$s</string>
+    <string name="note_embed_missing_heading">Titolo della sezione incorporata non trovato: %1$s</string>
+    <string name="note_embed_circular">Riferimento circolare tra note incorporate: %1$s</string>
+    <string name="note_embed_encrypted">Non è possibile incorporare note cifrate: %1$s</string>
+    <string name="note_embed_limit">Raggiunto il limite di note incorporate nell’anteprima: %1$s</string>
+    <string name="open_embed_source">Apri la nota di origine</string>
+</resources>

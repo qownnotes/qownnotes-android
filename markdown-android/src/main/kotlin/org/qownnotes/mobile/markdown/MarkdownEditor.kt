@@ -16,6 +16,7 @@ import android.util.AttributeSet
 import android.view.ActionMode
 import android.view.GestureDetector
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
 import android.view.MotionEvent
@@ -36,6 +37,8 @@ import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import org.qownnotes.mobile.core.InternalNoteLink
+import org.qownnotes.mobile.core.ResolvedNoteLink
 
 enum class MarkdownFormatAction {
     BOLD,
@@ -356,6 +359,16 @@ class MarkdownEditText @JvmOverloads constructor(context: Context, attrs: Attrib
      */
     var onEditBoundary: (() -> Unit)? = null
 
+    var resolveNoteEmbed: ((InternalNoteLink) -> ResolvedNoteLink?)? = null
+    var onOpenNoteEmbed: ((ResolvedNoteLink) -> Unit)? = null
+    private var controlClickEmbed: ResolvedNoteLink? = null
+
+    private fun embedAt(offset: Int): ResolvedNoteLink? {
+        val resolve = resolveNoteEmbed ?: return null
+        val source = text?.toString() ?: return null
+        return noteEmbedSyntax(source).firstOrNull { offset in it.range }?.link?.let(resolve)
+    }
+
     private val markdownLinkActionModeCallback =
         object : ActionMode.Callback {
             override fun onCreateActionMode(mode: ActionMode?, menu: Menu): Boolean {
@@ -367,12 +380,27 @@ class MarkdownEditText @JvmOverloads constructor(context: Context, attrs: Attrib
                         R.string.paste_as_markdown_link
                     ).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
                 }
+                if (embedAt(selectionStart) != null && onOpenNoteEmbed != null) {
+                    menu.add(
+                        Menu.NONE,
+                        R.id.open_embed_source,
+                        Menu.NONE,
+                        R.string.open_embed_source
+                    ).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+                }
                 return true
             }
 
             override fun onPrepareActionMode(mode: ActionMode?, menu: Menu): Boolean = false
 
             override fun onActionItemClicked(mode: ActionMode?, item: MenuItem): Boolean {
+                if (item.itemId == R.id.open_embed_source) {
+                    val target = embedAt(selectionStart) ?: return false
+                    val open = onOpenNoteEmbed ?: return false
+                    mode?.finish()
+                    open(target)
+                    return true
+                }
                 if (item.itemId != R.id.paste_as_markdown_link) return false
                 val handled = pasteClipboardUrlAsMarkdownLink()
                 if (handled) mode?.finish()
@@ -523,6 +551,23 @@ class MarkdownEditText @JvmOverloads constructor(context: Context, attrs: Attrib
         resetInputMethod()
     }
 
+    fun insertNoteEmbed(markup: String) {
+        val source = text ?: return
+        val start = minOf(selectionStart, selectionEnd).coerceIn(0, source.length)
+        val end = maxOf(selectionStart, selectionEnd).coerceIn(start, source.length)
+        val afterBlankLine = start >= 2 && source[start - 2] == '\n' && source[start - 1] == '\n'
+        val before = when {
+            start == 0 || afterBlankLine -> ""
+            source[start - 1] == '\n' -> "\n"
+            else -> "\n\n"
+        }
+        val after = when {
+            end == source.length || source[end] == '\n' -> "\n"
+            else -> "\n\n"
+        }
+        insertText(before + markup + after)
+    }
+
     internal fun pasteClipboardUrlAsMarkdownLink(): Boolean {
         val url = clipboardWebUrlProvider() ?: return false
         val source = text?.toString() ?: return false
@@ -575,6 +620,27 @@ class MarkdownEditText @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        val control = event.metaState and KeyEvent.META_CTRL_ON != 0
+        if (event.actionMasked == MotionEvent.ACTION_DOWN && control &&
+            onOpenNoteEmbed != null
+        ) {
+            controlClickEmbed = embedAt(getOffsetForPosition(event.x, event.y))
+            if (controlClickEmbed != null) return true
+        } else if (controlClickEmbed != null) {
+            val target = controlClickEmbed
+            when (event.actionMasked) {
+                MotionEvent.ACTION_UP -> {
+                    controlClickEmbed = null
+                    if (control &&
+                        target == embedAt(getOffsetForPosition(event.x, event.y))
+                    ) {
+                        target?.let { onOpenNoteEmbed?.invoke(it) }
+                    }
+                }
+                MotionEvent.ACTION_CANCEL -> controlClickEmbed = null
+            }
+            return true
+        }
         flingDetector.onTouchEvent(event)
         return super.onTouchEvent(event)
     }
@@ -652,6 +718,7 @@ class MarkdownEditorBinding(
     context: Context,
     private val editText: MarkdownEditText,
     private val onHistoryChanged: (canUndo: Boolean, canRedo: Boolean) -> Unit = { _, _ -> },
+    noteEmbedsEnabled: Boolean = true,
     onSourceChanged: (String) -> Unit
 ) : AutoCloseable {
     private val history = TextEditHistory()
@@ -693,7 +760,7 @@ class MarkdownEditorBinding(
         }
     private val listContinuationWatcher = ListContinuationWatcher(editText)
     private val supplementalSyntaxWatcher = if (sourceHighlightingEnabled) {
-        SupplementalSyntaxWatcher(editText, delayedSupplementalHighlightExecutor)
+        SupplementalSyntaxWatcher(editText, delayedSupplementalHighlightExecutor, noteEmbedsEnabled)
     } else {
         null
     }
@@ -725,6 +792,10 @@ class MarkdownEditorBinding(
     val canUndo: Boolean get() = history.canUndo
 
     val canRedo: Boolean get() = history.canRedo
+
+    fun refreshSupplementalHighlighting() {
+        supplementalSyntaxWatcher?.afterTextChanged(editText.text)
+    }
 
     init {
         if (!sourceHighlightingEnabled) editText.optimizeForLargeDocument()
@@ -864,24 +935,26 @@ internal enum class MarkdownSyntax {
     IMAGE,
     TABLE,
     WIKI_LINK,
+    NOTE_EMBED,
     FRONTMATTER,
     COMMENT
 }
 
-internal class SupplementalSyntaxSpan(val syntax: MarkdownSyntax) :
-    ForegroundColorSpan(Color.rgb(92, 107, 192))
+internal class SupplementalSyntaxSpan(val syntax: MarkdownSyntax, broken: Boolean = false) :
+    ForegroundColorSpan(if (broken) Color.rgb(190, 67, 67) else Color.rgb(92, 107, 192))
 
 internal data class SupplementalSyntaxRange(
     val syntax: MarkdownSyntax,
     val start: Int,
-    val end: Int
+    val end: Int,
+    val embedLink: InternalNoteLink? = null
 )
 
 private val supplementalSyntaxPatterns = listOf(
     MarkdownSyntax.FRONTMATTER to
         Regex("\\A---(?:\\r?\\n)[\\s\\S]*?(?:\\r?\\n)---(?=\\r?\\n|$)"),
     MarkdownSyntax.COMMENT to Regex("<!--[\\s\\S]*?-->"),
-    MarkdownSyntax.WIKI_LINK to Regex("\\[\\[[^]\\r\\n]+]]"),
+    MarkdownSyntax.WIKI_LINK to Regex("(?<!!)\\[\\[[^]\\r\\n]+]]"),
     MarkdownSyntax.HEADING to Regex("(?m)^ {0,3}(?:#{1,6}(?=\\s)|(?:=+|-+)\\s*$)"),
     MarkdownSyntax.EMPHASIS to
         Regex(
@@ -908,16 +981,30 @@ private val supplementalSyntaxPatterns = listOf(
     MarkdownSyntax.TABLE to Regex("(?m)^\\s*\\|.*\\|\\s*$")
 )
 
-internal fun findSupplementalSyntax(source: String): List<SupplementalSyntaxRange> =
-    supplementalSyntaxPatterns.flatMap { (syntax, pattern) ->
+internal fun findSupplementalSyntax(
+    source: String,
+    noteEmbedsEnabled: Boolean = true
+): List<SupplementalSyntaxRange> {
+    val base = supplementalSyntaxPatterns.flatMap { (syntax, pattern) ->
         pattern.findAll(source).map { match ->
             SupplementalSyntaxRange(syntax, match.range.first, match.range.last + 1)
         }
     }
+    if (!noteEmbedsEnabled) return base
+    return base + noteEmbedSyntax(source).map {
+        SupplementalSyntaxRange(
+            MarkdownSyntax.NOTE_EMBED,
+            it.range.first,
+            it.range.last + 1,
+            it.link
+        )
+    }
+}
 
 internal class SupplementalSyntaxWatcher(
     private val editText: MarkdownEditText,
-    private val executor: Executor
+    private val executor: Executor,
+    private val noteEmbedsEnabled: Boolean = true
 ) : TextWatcher,
     AutoCloseable {
     private val generation = AtomicInteger()
@@ -933,7 +1020,7 @@ internal class SupplementalSyntaxWatcher(
         val requestedGeneration = generation.incrementAndGet()
         executor.execute {
             if (requestedGeneration != generation.get()) return@execute
-            val ranges = findSupplementalSyntax(snapshot)
+            val ranges = findSupplementalSyntax(snapshot, noteEmbedsEnabled)
             if (requestedGeneration != generation.get()) return@execute
             viewHandler.post {
                 val editable = editText.text ?: return@post
@@ -943,8 +1030,11 @@ internal class SupplementalSyntaxWatcher(
                     editable.getSpans(0, editable.length, SupplementalSyntaxSpan::class.java)
                         .forEach(editable::removeSpan)
                     ranges.forEach { range ->
+                        val broken = range.embedLink?.let { link ->
+                            editText.resolveNoteEmbed?.let { it(link) == null }
+                        } == true
                         editable.setSpan(
-                            SupplementalSyntaxSpan(range.syntax),
+                            SupplementalSyntaxSpan(range.syntax, broken),
                             range.start,
                             range.end,
                             Spanned.SPAN_EXCLUSIVE_EXCLUSIVE

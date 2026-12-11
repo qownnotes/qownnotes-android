@@ -1,0 +1,11 @@
+<resources>
+    <string name="settings_note_embeds">Abilita le note incorporate</string>
+    <string name="settings_note_embeds_description">Mostra le note e le sezioni incorporate nell’anteprima Markdown. I normali collegamenti wiki non cambiano.</string>
+    <string name="insert_note_embed">Inserisci una nota incorporata</string>
+    <string name="toolbar_label_note_embed">Incorpora</string>
+    <string name="toolbar_help_note_embed">Mostra un’altra nota o una delle sue sezioni nell’anteprima senza copiarne il contenuto.</string>
+    <string name="note_embed_search">Cerca note</string>
+    <string name="note_embed_no_matches">Nessuna nota incorporabile trovata.</string>
+    <string name="note_embed_entire_note">Nota intera</string>
+    <string name="note_embed_choose_another">Scegli un’altra nota</string>
+</resources>

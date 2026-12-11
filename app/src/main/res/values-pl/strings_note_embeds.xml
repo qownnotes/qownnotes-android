@@ -1,0 +1,11 @@
+<resources>
+    <string name="settings_note_embeds">Włącz osadzanie notatek</string>
+    <string name="settings_note_embeds_description">Pokazuje osadzone notatki i sekcje w podglądzie Markdown. Zwykłe linki wiki pozostają bez zmian.</string>
+    <string name="insert_note_embed">Wstaw osadzoną notatkę</string>
+    <string name="toolbar_label_note_embed">Osadź</string>
+    <string name="toolbar_help_note_embed">Pokazuje inną notatkę lub jedną z jej sekcji w podglądzie bez kopiowania treści.</string>
+    <string name="note_embed_search">Szukaj notatek</string>
+    <string name="note_embed_no_matches">Nie znaleziono notatek, które można osadzić.</string>
+    <string name="note_embed_entire_note">Cała notatka</string>
+    <string name="note_embed_choose_another">Wybierz inną notatkę</string>
+</resources>

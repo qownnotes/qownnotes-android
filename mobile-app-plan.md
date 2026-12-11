@@ -499,6 +499,9 @@ Before adding dependencies, verify current versions, licenses, maintenance statu
 
 ### Early Follow-Up
 
+- Read-only note and heading embeds (`![[Note]]` and `![[Note#Heading]]`) in the preview, with an
+  editor picker and a separate, on-by-default setting. Resolve referenced notes from Room within
+  the current account and use each source note’s context for its links and supported media.
 - Clickable task toggling that safely updates the corresponding source range
 - QOwnNotes image dimensions such as `{ width=300 height=200 }`
 - More complete fenced-code language coverage

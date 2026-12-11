@@ -10,6 +10,11 @@ zero-based increasing release counter within the month. See [the release guide](
 
 ### Added
 
+- Embed another note or one of its heading sections in the preview with `![[Note]]` or
+  `![[Note#Heading]]` on its own line. Use **Insert note embed** in the editor toolbar to pick a
+  source. The preview links back to the original, and the editor stores only the embed markup.
+  Embeds are on by default and can be turned off in **Settings → Notes**
+  ([QOwnNotes #3886](https://github.com/pbek/QOwnNotes/issues/3886)).
 - Empty a local note folder’s trash from the **Trash** dialog. Confirm the number of deleted notes
   before permanently removing them from this device. Live notes and Nextcloud trash are unchanged
   ([#60](https://github.com/qownnotes/qownnotes-android/issues/60)).

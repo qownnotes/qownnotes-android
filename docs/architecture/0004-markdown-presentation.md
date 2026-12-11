@@ -21,3 +21,6 @@ The concrete Markwon artifacts will be selected and license-checked when Markdow
 - A tap on a decoded rendered image reports the image's bitmap and description to the app, which shows it in its own Compose viewer. The viewer reuses that bounded decode rather than reloading the image or opening its destination in another app, so authenticated attachment addresses stay private. A tap on an image that has not loaded does nothing, and does not open a link that wraps the image.
 - A tapped image also reports which inline Markdown image it was rendered from, found by tagging the source and asking the renderer's parser, so image syntax inside code, reference-style images, and images in tables are never mistaken for it. Without a certain match the image can be annotated and copied, but not saved back into the note. Saving an annotated image edits the note only if that image's source text is still unchanged.
 - Editor device tests must inject real key events, because setting widget text directly bypasses input focus.
+- Note embeds are parsed and expanded for preview only. The app observes referenced note bodies
+  in the current account, and the renderer gives each embedded tree its source’s link and media
+  context. Task controls and image write-back targets must map only to the host’s own source.

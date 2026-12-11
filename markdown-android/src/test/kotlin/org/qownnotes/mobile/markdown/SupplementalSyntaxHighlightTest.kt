@@ -26,6 +26,8 @@ class SupplementalSyntaxHighlightTest {
                 | A | B |
                 [[Wiki]]
                 <!-- comment -->
+
+                ![[Source#Heading]]
             """.trimIndent()
 
         val ranges = findSupplementalSyntax(source)

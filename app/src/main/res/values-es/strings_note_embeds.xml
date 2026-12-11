@@ -1,0 +1,11 @@
+<resources>
+    <string name="settings_note_embeds">Activar notas incrustadas</string>
+    <string name="settings_note_embeds_description">Muestra las notas y secciones incrustadas en la vista previa de Markdown. Los enlaces wiki normales no cambian.</string>
+    <string name="insert_note_embed">Insertar una nota incrustada</string>
+    <string name="toolbar_label_note_embed">Incrustar</string>
+    <string name="toolbar_help_note_embed">Muestra otra nota o una de sus secciones en la vista previa sin copiar su contenido.</string>
+    <string name="note_embed_search">Buscar notas</string>
+    <string name="note_embed_no_matches">No se encontraron notas que se puedan incrustar.</string>
+    <string name="note_embed_entire_note">Nota completa</string>
+    <string name="note_embed_choose_another">Elegir otra nota</string>
+</resources>

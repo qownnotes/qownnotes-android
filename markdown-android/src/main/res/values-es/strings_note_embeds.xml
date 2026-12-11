@@ -1,0 +1,9 @@
+<resources>
+    <string name="note_embed_open_source">Abrir nota de origen: %1$s</string>
+    <string name="note_embed_missing">No se encontró la nota incrustada: %1$s</string>
+    <string name="note_embed_missing_heading">No se encontró el encabezado incrustado: %1$s</string>
+    <string name="note_embed_circular">Nota incrustada con referencia circular: %1$s</string>
+    <string name="note_embed_encrypted">No se pueden incrustar notas cifradas: %1$s</string>
+    <string name="note_embed_limit">Se alcanzó el límite de notas incrustadas en la vista previa: %1$s</string>
+    <string name="open_embed_source">Abrir nota de origen</string>
+</resources>

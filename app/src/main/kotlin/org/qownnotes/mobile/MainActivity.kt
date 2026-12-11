@@ -1306,6 +1306,8 @@ private fun NoteListScreen(
         .collectAsStateWithLifecycle(context = UiDispatcher)
     val showEditorToolbarLabels by component.settings.showEditorToolbarLabels
         .collectAsStateWithLifecycle(context = UiDispatcher)
+    val noteEmbedsEnabled by component.settings.noteEmbedsEnabled
+        .collectAsStateWithLifecycle(context = UiDispatcher)
     val removeEditedTrailingSpaces by component.settings.removeEditedTrailingSpaces
         .collectAsStateWithLifecycle(context = UiDispatcher)
     val photoResolution by component.settings.photoResolution
@@ -2489,6 +2491,13 @@ private fun NoteListScreen(
                         testTag = "toggle-editor-toolbar-labels"
                     )
                     SettingsToggle(
+                        label = stringResource(R.string.settings_note_embeds),
+                        description = stringResource(R.string.settings_note_embeds_description),
+                        checked = noteEmbedsEnabled,
+                        onCheckedChange = component.settings::setNoteEmbedsEnabled,
+                        testTag = "toggle-note-embeds"
+                    )
+                    SettingsToggle(
                         label = stringResource(R.string.settings_remove_edited_trailing_spaces),
                         description = stringResource(
                             R.string.settings_remove_edited_trailing_spaces_description
@@ -3595,6 +3604,7 @@ private fun NoteDetailScreen(
     var editor by remember { mutableStateOf<MarkdownEditText?>(null) }
     var linkDialogUrl by rememberSaveable(localId) { mutableStateOf<String?>(null) }
     var linkDialogTitle by rememberSaveable(localId) { mutableStateOf("") }
+    var insertingNoteEmbed by rememberSaveable(localId) { mutableStateOf(false) }
     // The progress message while an image is attached, or null when none is.
     var importingImage by remember(localId) { mutableStateOf<Int?>(null) }
     val nextcloudDeckFlow = remember(note?.accountId) {
@@ -3612,6 +3622,7 @@ private fun NoteDetailScreen(
     var showNoteDeckBrowser by rememberSaveable(localId) { mutableStateOf(false) }
     var deckLinkUrl by rememberSaveable(localId) { mutableStateOf<String?>(null) }
     var audioAttachmentPath by rememberSaveable(localId) { mutableStateOf<String?>(null) }
+    var audioAttachmentNoteId by rememberSaveable(localId) { mutableStateOf(localId) }
     val attachImage = { progress: Int, import: suspend () -> ImportedImage ->
         importingImage = progress
         scope.launch {
@@ -3766,6 +3777,41 @@ private fun NoteDetailScreen(
         .collectAsStateWithLifecycle(context = UiDispatcher)
     val showToolbarLabels by component.settings.showEditorToolbarLabels
         .collectAsStateWithLifecycle(context = UiDispatcher)
+    val noteEmbedsEnabled by component.settings.noteEmbedsEnabled
+        .collectAsStateWithLifecycle(context = UiDispatcher)
+    val embedHost = note?.takeIf { !editing && noteEmbedsEnabled && it.content.contains("![[") }
+    val embedPreview = if (embedHost == null) {
+        null
+    } else {
+        key(embedHost, accountNotes) {
+            val flow = remember { component.observeNoteEmbeds(embedHost, accountNotes) }
+            val preview by flow.collectAsStateWithLifecycle(
+                initialValue = null,
+                context = UiDispatcher
+            )
+            preview
+        }
+    }
+    val editorNote = note
+    LaunchedEffect(editor, editorBinding, editorNote?.category, accountNotes, noteEmbedsEnabled) {
+        val view = editor ?: return@LaunchedEffect
+        view.resolveNoteEmbed = editorNote?.takeIf { noteEmbedsEnabled }?.let { source ->
+            { link -> resolveInternalNoteLink(source, accountNotes, link) }
+        }
+        view.onOpenNoteEmbed = { target ->
+            val source = view.text?.toString()
+            if (source != null) {
+                scope.launch {
+                    if (component.saveDraft(localId, source)) {
+                        view.releaseInputFocus()
+                        editing = false
+                        onOpen(target)
+                    }
+                }
+            }
+        }
+        editorBinding?.refreshSupplementalHighlighting()
+    }
     val toolbarHintDismissed by component.settings.editorToolbarHintDismissed
         .collectAsStateWithLifecycle(context = UiDispatcher)
     var showToolbarHelp by rememberSaveable(localId) { mutableStateOf(false) }
@@ -4553,7 +4599,8 @@ private fun NoteDetailScreen(
                                     onHistoryChanged = { undoable, redoable ->
                                         canUndo = undoable
                                         canRedo = redoable
-                                    }
+                                    },
+                                    noteEmbedsEnabled = noteEmbedsEnabled
                                 ) {
                                     component.cacheDraft(localId, it)
                                     draft = it
@@ -4602,6 +4649,7 @@ private fun NoteDetailScreen(
                         EditorToolbar(
                             deckAvailable = nextcloudDeckAvailable,
                             cameraAvailable = cameraAvailable,
+                            noteEmbedsEnabled = noteEmbedsEnabled,
                             showLabels = showToolbarLabels,
                             isEnabled = { tool ->
                                 when (tool) {
@@ -4655,6 +4703,7 @@ private fun NoteDetailScreen(
                                             source.substring(minOf(start, end), maxOf(start, end))
                                         linkDialogUrl = current?.clipboardWebUrl().orEmpty()
                                     }
+                                    EditorTool.NOTE_EMBED -> insertingNoteEmbed = true
                                     EditorTool.IMAGE -> imagePicker.launch("image/*")
                                     EditorTool.CAMERA -> takePhoto()
                                     EditorTool.DATE, EditorTool.DATE_TIME -> {
@@ -4846,9 +4895,23 @@ private fun NoteDetailScreen(
                                     loadImages,
                                     source?.remoteId,
                                     account?.attachmentAccountName(),
-                                    pendingSharedImages
+                                    pendingSharedImages,
+                                    embedPreview
                                 )
                             if (renderedNote.needsRendering(view, renderKey)) {
+                                fun openAttachment(noteId: String, path: String) {
+                                    if (isAudioAttachment(path)) {
+                                        audioAttachmentNoteId = noteId
+                                        audioAttachmentPath = path
+                                    } else {
+                                        scope.launch {
+                                            showAttachmentResult(
+                                                view.context,
+                                                component.openAttachment(noteId, path)
+                                            )
+                                        }
+                                    }
+                                }
                                 component.markdownRenderer.render(
                                     view = view,
                                     markdown = source?.content.orEmpty(),
@@ -4859,18 +4922,10 @@ private fun NoteDetailScreen(
                                     },
                                     onInternalLink = onOpen,
                                     onAttachmentLink = { path ->
-                                        val localId = source?.localId
-                                        if (localId != null && isAudioAttachment(path)) {
-                                            audioAttachmentPath = path
-                                        } else if (localId != null) {
-                                            scope.launch {
-                                                showAttachmentResult(
-                                                    view.context,
-                                                    component.openAttachment(localId, path)
-                                                )
-                                            }
-                                        }
+                                        source?.let { openAttachment(it.localId, path) }
                                     },
+                                    noteEmbeds = embedPreview?.embeds,
+                                    onEmbeddedAttachmentLink = ::openAttachment,
                                     onExternalLink = { url ->
                                         val currentAccount = account
                                         if (currentAccount != null &&
@@ -4942,7 +4997,10 @@ private fun NoteDetailScreen(
                                         },
                                         scrollBy = scrollState::dispatchRawDelta
                                     ),
-                                    heading = if (source != null) pendingHeading else null,
+                                    heading = pendingHeading.takeIf {
+                                        source != null &&
+                                            (embedHost == null || embedPreview != null)
+                                    },
                                     onHeadingPositioned = { top ->
                                         if (pendingHeading != null) {
                                             if (top != null) {
@@ -5418,11 +5476,28 @@ private fun NoteDetailScreen(
         EditorToolbarHelpDialog(
             deckAvailable = nextcloudDeckAvailable,
             cameraAvailable = cameraAvailable,
+            noteEmbedsEnabled = noteEmbedsEnabled,
             showLabels = showToolbarLabels,
             onShowLabelsChange = component.settings::setShowEditorToolbarLabels,
             insertDateFormats = insertDateFormats,
             onDismiss = {
                 showToolbarHelp = false
+                editor?.focusForInput()
+            }
+        )
+    }
+    if (insertingNoteEmbed && editing && editorNote != null && noteEmbedsEnabled) {
+        NoteEmbedPicker(
+            host = editorNote,
+            notes = accountNotes,
+            loadNote = component.noteRepository::get,
+            onInsert = { markup ->
+                insertingNoteEmbed = false
+                editor?.insertNoteEmbed(markup)
+                editor?.focusForInput()
+            },
+            onDismiss = {
+                insertingNoteEmbed = false
                 editor?.focusForInput()
             }
         )
@@ -5455,9 +5530,12 @@ private fun NoteDetailScreen(
     }
     val pendingAudioAttachment = audioAttachmentPath
     if (pendingAudioAttachment != null) {
-        AudioAttachmentDialog(component, localId, pendingAudioAttachment, onDismiss = {
-            audioAttachmentPath = null
-        })
+        AudioAttachmentDialog(
+            component,
+            audioAttachmentNoteId,
+            pendingAudioAttachment,
+            onDismiss = { audioAttachmentPath = null }
+        )
     }
     val pendingDeckCardTitle = deckCardTitle
     if (pendingDeckCardTitle != null && editing && nextcloudDeckAvailable &&

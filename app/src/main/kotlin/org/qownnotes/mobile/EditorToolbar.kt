@@ -35,6 +35,7 @@ import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Difference
 import androidx.compose.material.icons.filled.FormatBold
 import androidx.compose.material.icons.filled.FormatItalic
 import androidx.compose.material.icons.filled.FormatListNumbered
@@ -226,6 +227,14 @@ internal enum class EditorTool(
         R.string.toolbar_help_link,
         "format-link"
     ),
+    NOTE_EMBED(
+        EditorToolGroup.INSERT,
+        Icons.Filled.Difference,
+        R.string.insert_note_embed,
+        R.string.toolbar_label_note_embed,
+        R.string.toolbar_help_note_embed,
+        "insert-note-embed"
+    ),
     IMAGE(
         EditorToolGroup.INSERT,
         Icons.Filled.AddPhotoAlternate,
@@ -278,10 +287,12 @@ internal enum class EditorTool(
 
 internal fun availableEditorTools(
     deckAvailable: Boolean,
-    cameraAvailable: Boolean
+    cameraAvailable: Boolean,
+    noteEmbedsEnabled: Boolean = true
 ): List<EditorTool> = EditorTool.entries.filter {
     (deckAvailable || it.group != EditorToolGroup.DECK) &&
-        (cameraAvailable || it != EditorTool.CAMERA)
+        (cameraAvailable || it != EditorTool.CAMERA) &&
+        (noteEmbedsEnabled || it != EditorTool.NOTE_EMBED)
 }
 
 /**
@@ -292,6 +303,7 @@ internal fun availableEditorTools(
 internal fun EditorToolbar(
     deckAvailable: Boolean,
     cameraAvailable: Boolean,
+    noteEmbedsEnabled: Boolean = true,
     showLabels: Boolean,
     isEnabled: (EditorTool) -> Boolean,
     onTool: (EditorTool) -> Unit,
@@ -299,7 +311,7 @@ internal fun EditorToolbar(
     onHeadingLevel: (Int) -> Unit,
     onHelp: () -> Unit
 ) {
-    val tools = availableEditorTools(deckAvailable, cameraAvailable)
+    val tools = availableEditorTools(deckAvailable, cameraAvailable, noteEmbedsEnabled)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
@@ -603,12 +615,13 @@ internal fun EditorToolbarHint(onShowHelp: () -> Unit, onDismiss: () -> Unit) {
 internal fun EditorToolbarHelpDialog(
     deckAvailable: Boolean,
     cameraAvailable: Boolean,
+    noteEmbedsEnabled: Boolean = true,
     showLabels: Boolean,
     onShowLabelsChange: (Boolean) -> Unit,
     insertDateFormats: InsertDateFormats,
     onDismiss: () -> Unit
 ) {
-    val tools = availableEditorTools(deckAvailable, cameraAvailable)
+    val tools = availableEditorTools(deckAvailable, cameraAvailable, noteEmbedsEnabled)
     val now = remember { ZonedDateTime.now() }
     val locale = LocalConfiguration.current.locales[0]
     AlertDialog(
