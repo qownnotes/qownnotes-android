@@ -8,6 +8,14 @@ zero-based increasing release counter within the month. See [the release guide](
 
 ## [Unreleased]
 
+### Added
+
+- Save web pages as bookmarks from a browser or any other app with the new **Save as bookmark**
+  share target. It opens as a sheet over the sharing app, fetches the page title automatically,
+  suggests your existing bookmark tags, and updates a page you already bookmarked instead of
+  adding it twice. The bookmarks note is created if it does not exist yet. The bookmark page
+  also has an **Add bookmark** button for typing or pasting an address.
+
 ## [26.12.0] - 2026-12-11
 
 ### Added

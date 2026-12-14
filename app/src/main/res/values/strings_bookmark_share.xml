@@ -1,0 +1,31 @@
+<resources>
+    <string name="bookmark_share_target">Save as bookmark</string>
+    <string name="bookmark_add_title">Add bookmark</string>
+    <string name="bookmark_add_account">Choose account</string>
+    <string name="bookmark_add_edit_url">Edit URL</string>
+    <string name="bookmark_add_paste">Paste</string>
+    <string name="bookmark_add_invalid_url">Enter an address such as https://example.com</string>
+    <string name="bookmark_add_no_link">The shared text contains no web address. Enter one below.</string>
+    <string name="bookmark_add_fetch_title">Fetch page title</string>
+    <string name="bookmark_add_fetching">Fetching the page title…</string>
+    <string name="bookmark_add_fetched">Title from the page</string>
+    <string name="bookmark_add_fetch_failed">The page title could not be fetched</string>
+    <string name="bookmark_add_name_fallback">Leave empty to use %1$s</string>
+    <string name="bookmark_add_tags_placeholder">#reading #work</string>
+    <string name="bookmark_add_description_tags">Descriptions cannot contain #. Put tags in the tags field.</string>
+    <string name="bookmark_add_duplicate">Already bookmarked as “%1$s”. Saving updates it and keeps its tags.</string>
+    <string name="bookmark_add_creates_note">%1$s will be created for your bookmarks.</string>
+    <string name="bookmark_add_update">Update bookmark</string>
+    <string name="bookmark_add_invalid">This bookmark cannot be written as a Markdown line. Check the URL, name, and tags.</string>
+    <string name="bookmark_add_not_editable">The bookmarks note is read-only, encrypted, or has a sync conflict.</string>
+    <string name="bookmark_add_being_edited">The bookmarks note has unsaved changes in the editor. Save or close it and try again.</string>
+    <string name="bookmark_add_failed">The bookmark could not be saved. Please try again.</string>
+    <string name="bookmark_add_saved">Bookmark saved</string>
+    <string name="bookmark_add_updated">Bookmark updated</string>
+    <string name="bookmark_add_view">View bookmarks</string>
+    <string name="bookmark_add_done">Done</string>
+    <string name="bookmark_add_no_account">Add a Nextcloud account or a local folder in QOwnNotes to save bookmarks.</string>
+    <string name="bookmark_add_open_app">Open QOwnNotes</string>
+    <string name="bookmarks_add">Add bookmark</string>
+    <string name="bookmarks_added">Bookmark added</string>
+</resources>

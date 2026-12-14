@@ -1,0 +1,31 @@
+<resources>
+    <string name="bookmark_share_target">Enregistrer comme signet</string>
+    <string name="bookmark_add_title">Ajouter un signet</string>
+    <string name="bookmark_add_account">Choisir le compte</string>
+    <string name="bookmark_add_edit_url">Modifier l’URL</string>
+    <string name="bookmark_add_paste">Coller</string>
+    <string name="bookmark_add_invalid_url">Saisissez une adresse comme https://example.com</string>
+    <string name="bookmark_add_no_link">Le texte partagé ne contient aucune adresse web. Saisissez-en une ci-dessous.</string>
+    <string name="bookmark_add_fetch_title">Récupérer le titre de la page</string>
+    <string name="bookmark_add_fetching">Récupération du titre de la page…</string>
+    <string name="bookmark_add_fetched">Titre de la page</string>
+    <string name="bookmark_add_fetch_failed">Impossible de récupérer le titre de la page</string>
+    <string name="bookmark_add_name_fallback">Laisser vide pour utiliser %1$s</string>
+    <string name="bookmark_add_tags_placeholder">#lecture #travail</string>
+    <string name="bookmark_add_description_tags">Les descriptions ne peuvent pas contenir #. Mettez les étiquettes dans le champ des étiquettes.</string>
+    <string name="bookmark_add_duplicate">Déjà enregistré sous « %1$s ». L’enregistrement le met à jour et conserve ses étiquettes.</string>
+    <string name="bookmark_add_creates_note">%1$s sera créé pour vos signets.</string>
+    <string name="bookmark_add_update">Mettre à jour le signet</string>
+    <string name="bookmark_add_invalid">Ce signet ne peut pas être écrit sur une ligne Markdown. Vérifiez l’URL, le nom et les étiquettes.</string>
+    <string name="bookmark_add_not_editable">La note des signets est en lecture seule, chiffrée ou en conflit de synchronisation.</string>
+    <string name="bookmark_add_being_edited">La note des signets contient des modifications non enregistrées dans l’éditeur. Enregistrez-la ou fermez-la, puis réessayez.</string>
+    <string name="bookmark_add_failed">Impossible d’enregistrer le signet. Veuillez réessayer.</string>
+    <string name="bookmark_add_saved">Signet enregistré</string>
+    <string name="bookmark_add_updated">Signet mis à jour</string>
+    <string name="bookmark_add_view">Voir les signets</string>
+    <string name="bookmark_add_done">Terminé</string>
+    <string name="bookmark_add_no_account">Ajoutez un compte Nextcloud ou un dossier local dans QOwnNotes pour enregistrer des signets.</string>
+    <string name="bookmark_add_open_app">Ouvrir QOwnNotes</string>
+    <string name="bookmarks_add">Ajouter un signet</string>
+    <string name="bookmarks_added">Signet ajouté</string>
+</resources>

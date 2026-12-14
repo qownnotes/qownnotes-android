@@ -259,6 +259,52 @@ class AppLaunchTest {
     }
 
     @Test
+    fun addsABookmarkWithItsPageTitleFromTheBookmarksPage() {
+        val account = testAccount("alice")
+        application.fakeAccountImporter.enqueue(account)
+        application.fakePageTitles["https://new.example/page"] = "New [page]"
+        val content = "# Bookmarks\n- [Alpha](https://a.example) #docs\n"
+        application.fakeBackend.enqueue(
+            account,
+            PullResult(
+                notes = listOf(RemoteNote(42, "etag", "Bookmarks", content, "", 10)),
+                collectionEtag = "collection-etag",
+                lastModifiedEpochSeconds = 10
+            )
+        )
+        accountAction("add-account")
+        composeRule.waitForText("Bookmarks")
+        listAction("bookmarks-menu")
+        composeRule.waitForTag("bookmarks-add")
+        composeRule.onNodeWithTag("bookmarks-add").performClick()
+        composeRule.waitForTag("add-bookmark-url")
+        composeRule.onNodeWithTag("add-bookmark-save").assertIsNotEnabled()
+        composeRule.onNodeWithTag("add-bookmark-url").performTextInput("https://new.example/page")
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            runCatching {
+                composeRule.onNodeWithTag("add-bookmark-name").assertTextContains("New (page)")
+            }.isSuccess
+        }
+        composeRule.onNodeWithTag("add-bookmark-tag-docs").performClick()
+        composeRule.onNodeWithTag("add-bookmark-tags").assertTextContains("#docs")
+        composeRule.onNodeWithTag("add-bookmark-save").performClick()
+        composeRule.waitForTagToGo("add-bookmark-sheet")
+        composeRule.waitForText("New (page)")
+        val note = runBlocking {
+            application.component.noteRepository.observeNoteAt(
+                account.localAccountId(),
+                "",
+                "Bookmarks"
+            ).first()
+        }!!
+        assertEquals(
+            "# Bookmarks\n- [Alpha](https://a.example) #docs\n" +
+                "- [New (page)](https://new.example/page) #docs\n",
+            note.content
+        )
+    }
+
+    @Test
     fun deletesBookmarksOnlyAfterConfirmationAndPreservesTheSourceNote() {
         val account = testAccount("alice")
         application.fakeAccountImporter.enqueue(account)

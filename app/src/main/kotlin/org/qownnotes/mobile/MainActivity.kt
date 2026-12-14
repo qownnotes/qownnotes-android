@@ -613,6 +613,19 @@ private fun NotesNavigation(
                     findOnOpen = null
                     navigationRequest++
                 }
+                is WidgetRequest.OpenBookmarks -> {
+                    selectedAccountId = request.accountId.takeIf { requested ->
+                        availableAccounts.any { it.id == requested }
+                    } ?: availableAccounts.firstOrNull()?.id
+                    browsingBookmarks = true
+                    managingAccounts = false
+                    noteHistory = emptyList()
+                    selectedNoteId = null
+                    selectedHeading = null
+                    editOnOpenNoteId = null
+                    findOnOpen = null
+                    navigationRequest++
+                }
                 is WidgetRequest.CreateNote -> {
                     val accountId = request.accountId.takeIf { requested ->
                         availableAccounts.any { it.id == requested }

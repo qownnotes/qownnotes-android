@@ -92,6 +92,7 @@ import org.qownnotes.mobile.core.SyncState
 import org.qownnotes.mobile.core.TrashedNote
 import org.qownnotes.mobile.core.appendSharedAttachment
 import org.qownnotes.mobile.core.attachmentApiPath
+import org.qownnotes.mobile.core.cleanBookmarkName
 import org.qownnotes.mobile.core.inlineMarkdownImages
 import org.qownnotes.mobile.core.insertMarkdownImageAfter
 import org.qownnotes.mobile.core.isLocalFolder
@@ -100,6 +101,7 @@ import org.qownnotes.mobile.core.isShrinkableImagePath
 import org.qownnotes.mobile.core.mediaImagePath
 import org.qownnotes.mobile.core.mergeNoteConflict
 import org.qownnotes.mobile.core.noteMediaPath
+import org.qownnotes.mobile.core.parseBookmarksSource
 import org.qownnotes.mobile.core.parseRelativeAttachmentLink
 import org.qownnotes.mobile.core.replaceMarkdownImage
 import org.qownnotes.mobile.core.sharedAttachmentFileName
@@ -168,6 +170,41 @@ sealed interface FolderRenameResult {
     data object Invalid : FolderRenameResult
 }
 
+/** Where an account keeps its bookmarks. */
+sealed interface BookmarksNote {
+    /** The configured path cannot name a note. */
+    data object InvalidPath : BookmarksNote
+
+    /** The note at [path], or null while it does not exist yet. */
+    data class Resolved(val path: String, val note: Note?) : BookmarksNote
+}
+
+sealed interface BookmarkAddResult {
+    data class Added(val localId: String, val createdNote: Boolean) : BookmarkAddResult
+
+    /** The URL was already bookmarked, and its entry was updated. */
+    data class Updated(val localId: String) : BookmarkAddResult
+
+    data object InvalidPath : BookmarkAddResult
+
+    /** The bookmark's fields cannot be written as a bookmark line. */
+    data object Invalid : BookmarkAddResult
+
+    /** The bookmarks note is read-only, encrypted, in conflict, or waiting to be deleted. */
+    data object NotEditable : BookmarkAddResult
+
+    /** The bookmarks note has unsaved changes in an open editor. */
+    data object BeingEdited : BookmarkAddResult
+
+    data object Failed : BookmarkAddResult
+}
+
+private val BOOKMARK_WRITABLE_STATES = setOf(
+    SyncState.SYNCHRONIZED,
+    SyncState.LOCALLY_CREATED,
+    SyncState.LOCALLY_MODIFIED
+)
+
 /** The paths of this folder and of every folder below it. */
 private fun NoteFolder.subtreePaths(): List<String> = listOf(path) + children.flatMap {
     it.subtreePaths()
@@ -216,7 +253,8 @@ class ApplicationComponent(
             account.ssoAccountName,
             application
         )?.use { it.readBytes() }
-    }
+    },
+    private val pageTitleFetcher: suspend (String) -> String? = { PageTitleFetcher.fetch(it) }
 ) {
     private val attachmentHttpClient = NextcloudAttachmentHttpClient { url, accountName ->
         if (accountName.startsWith(LOCAL_ATTACHMENT_ACCOUNT_PREFIX)) {
@@ -1417,6 +1455,87 @@ class ApplicationComponent(
         org.qownnotes.mobile.core.editBookmark(it, url, replacement)
     }
 
+    /**
+     * The note holding the account's bookmarks at the configured path, or null while that note does
+     * not exist. An invalid path is reported as [BookmarksNote.InvalidPath].
+     */
+    fun observeBookmarksNote(accountId: String): Flow<BookmarksNote> =
+        settings.bookmarksPath(accountId).flatMapLatest { path ->
+            val source = parseBookmarksSource(path)
+            if (source == null) {
+                flowOf(BookmarksNote.InvalidPath)
+            } else {
+                noteRepository.observeNoteAt(accountId, source.category, source.title).map {
+                    BookmarksNote.Resolved(path, it)
+                }
+            }
+        }
+
+    /** Whether bookmarks can be written into [note] without overwriting anything. */
+    fun canChangeBookmarks(note: Note): Boolean = !note.readOnly &&
+        note.syncState in BOOKMARK_WRITABLE_STATES &&
+        !markdownRenderer.hasEncryptedContent(note.content)
+
+    /** The title of the web page at [url], cleaned for a bookmark, or null when none was found. */
+    suspend fun fetchPageTitle(url: String): String? {
+        if (!org.qownnotes.mobile.core.PageTitles.isFetchable(url)) return null
+        return pageTitleFetcher(url.trim())?.let(::cleanBookmarkName)
+            ?.takeIf(String::isNotEmpty)
+    }
+
+    /**
+     * Adds a bookmark to the account's bookmarks note, creating that note when it does not exist
+     * yet. A URL that is already bookmarked is updated rather than added twice.
+     */
+    suspend fun addBookmark(
+        accountId: String,
+        bookmark: org.qownnotes.mobile.core.Bookmark
+    ): BookmarkAddResult {
+        val source = parseBookmarksSource(settings.bookmarksPath(accountId).value)
+            ?: return BookmarkAddResult.InvalidPath
+        return accountMutex(accountId).withLock {
+            if (accountRepository.get(accountId) == null) return@withLock BookmarkAddResult.Failed
+            val current = noteRepository.observeNoteAt(accountId, source.category, source.title)
+                .first()
+            if (current == null) {
+                // A note's file name cannot hold every title, and a renamed note would not be
+                // found at the configured path again.
+                if (NoteNames.sanitize(source.title) != source.title) {
+                    return@withLock BookmarkAddResult.InvalidPath
+                }
+                val note = noteFactory.createNamed(accountId, source.title, source.category)
+                val content = org.qownnotes.mobile.core.addBookmark(note.content, bookmark)
+                    ?: return@withLock BookmarkAddResult.Invalid
+                val created = persistNewNote(note.copy(content = content))
+                return@withLock BookmarkAddResult.Added(created.localId, createdNote = true)
+            }
+            editMutexes.getOrPut(current.localId, ::Mutex).withLock edit@{
+                val note = noteRepository.get(current.localId)
+                    ?: return@edit BookmarkAddResult.Failed
+                if (!canChangeBookmarks(note)) return@edit BookmarkAddResult.NotEditable
+                if (draft(note.localId, note.content) != note.content) {
+                    return@edit BookmarkAddResult.BeingEdited
+                }
+                val exists = org.qownnotes.mobile.core.parseBookmarks(note.content)
+                    .any { it.url == bookmark.url }
+                val content = org.qownnotes.mobile.core.addBookmark(note.content, bookmark)
+                    ?: return@edit BookmarkAddResult.Invalid
+                if (content != note.content) {
+                    if (!saveDraftLocked(note.localId, content)) {
+                        return@edit BookmarkAddResult.NotEditable
+                    }
+                    editorDrafts.replaceWithPersisted(note.localId, content)
+                    editReservations.remove(note.localId)
+                }
+                if (exists) {
+                    BookmarkAddResult.Updated(note.localId)
+                } else {
+                    BookmarkAddResult.Added(note.localId, createdNote = false)
+                }
+            }
+        }
+    }
+
     private suspend fun changeBookmark(
         localId: String,
         expectedContent: String,
@@ -1426,12 +1545,7 @@ class ApplicationComponent(
         return accountMutex(accountId).withLock {
             editMutexes.getOrPut(localId, ::Mutex).withLock edit@{
                 val note = noteRepository.get(localId) ?: return@edit false
-                if (note.readOnly || note.content != expectedContent ||
-                    note.syncState !in setOf(
-                        SyncState.SYNCHRONIZED,
-                        SyncState.LOCALLY_CREATED,
-                        SyncState.LOCALLY_MODIFIED
-                    ) || markdownRenderer.hasEncryptedContent(note.content) ||
+                if (note.content != expectedContent || !canChangeBookmarks(note) ||
                     draft(localId, note.content) != note.content
                 ) {
                     return@edit false

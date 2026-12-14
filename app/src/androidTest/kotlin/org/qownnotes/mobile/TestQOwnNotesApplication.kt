@@ -66,6 +66,12 @@ class TestQOwnNotesApplication : QOwnNotesApplication() {
     val fakeAccountImporter = FakeAccountImportGateway()
     val fakeSyncScheduler = FakeSyncScheduler()
 
+    /** Page titles by URL, served instead of downloading pages for new bookmarks. */
+    val fakePageTitles = java.util.concurrent.ConcurrentHashMap<String, String>()
+    val pageTitleRequests = java.util.concurrent.CopyOnWriteArrayList<String>()
+
+    @Volatile var pageTitleDelayMillis = 0L
+
     override fun createComponent(): ApplicationComponent {
         val database =
             Room.databaseBuilder(this, QOwnNotesDatabase::class.java, TEST_DATABASE)
@@ -93,7 +99,12 @@ class TestQOwnNotesApplication : QOwnNotesApplication() {
             settings = AppSettings(this, TEST_SETTINGS),
             syncScheduler = fakeSyncScheduler,
             draftCheckpointIntervalMillis = 100,
-            avatarFetcher = { null }
+            avatarFetcher = { null },
+            pageTitleFetcher = { url ->
+                pageTitleRequests += url
+                delay(pageTitleDelayMillis)
+                fakePageTitles[url]
+            }
         )
         fakeSyncScheduler.bind(component::refresh)
         return component
@@ -126,6 +137,9 @@ class TestQOwnNotesApplication : QOwnNotesApplication() {
         component.settings.setInsertDateFormats(InsertDateFormats())
         component.settings.resetDeckLinkOpening()
         component.settings.resetAudioLinkOpening()
+        fakePageTitles.clear()
+        pageTitleDelayMillis = 0
+        pageTitleRequests.clear()
         fakeBackend.reset()
         fakeAccountImporter.reset()
         fakeSyncScheduler.reset()

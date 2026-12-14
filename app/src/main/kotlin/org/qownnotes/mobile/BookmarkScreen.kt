@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.automirrored.filled.Notes
+import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -48,6 +49,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -90,7 +92,6 @@ import kotlinx.coroutines.launch
 import org.qownnotes.mobile.core.Bookmark
 import org.qownnotes.mobile.core.BookmarksSource
 import org.qownnotes.mobile.core.Note
-import org.qownnotes.mobile.core.SyncState
 import org.qownnotes.mobile.core.filterBookmarks
 import org.qownnotes.mobile.core.isSafeExternalUrl
 import org.qownnotes.mobile.core.parseBookmarks
@@ -154,12 +155,39 @@ fun BookmarkScreen(
     val deleteError = stringResource(R.string.bookmarks_delete_failed)
     val deleteSuccess = stringResource(R.string.bookmarks_deleted)
     val editSuccess = stringResource(R.string.bookmarks_edited)
-    val canDelete = sourceNote != null && !sourceNote.readOnly && !encrypted &&
-        sourceNote.syncState in setOf(
-            SyncState.SYNCHRONIZED,
-            SyncState.LOCALLY_CREATED,
-            SyncState.LOCALLY_MODIFIED
+    val canDelete = sourceNote != null && component.canChangeBookmarks(sourceNote)
+    val canAdd = canDelete || sourceState is BookmarkSourceState.Missing
+    var adding by rememberSaveable(accountId) { mutableStateOf(false) }
+    val accountFlow = remember(component, accountId) {
+        component.accountRepository.observeAccounts().map { accounts ->
+            accounts.firstOrNull { it.id == accountId }
+        }
+    }
+    val account by accountFlow.collectAsStateWithLifecycle(
+        initialValue = null,
+        context = UiDispatcher
+    )
+    val addSuccess = stringResource(R.string.bookmarks_added)
+    val currentAccount = account
+    if (adding && canAdd && currentAccount != null) {
+        AddBookmarkSheet(
+            component = component,
+            accounts = listOf(currentAccount),
+            initialAccountId = accountId,
+            initialUrl = "",
+            initialName = null,
+            canChooseAccount = false,
+            showConfirmation = false,
+            onDismiss = { adding = false },
+            onSaved = { _, result ->
+                scope.launch {
+                    snackbar.showSnackbar(
+                        if (result is BookmarkAddResult.Updated) editSuccess else addSuccess
+                    )
+                }
+            }
         )
+    }
     pendingEdit?.let { (note, bookmark) ->
         BookmarkEditDialog(
             bookmark = bookmark,
@@ -266,6 +294,16 @@ fun BookmarkScreen(
     Scaffold(
         modifier = Modifier.fillMaxSize().testTag("bookmarks-page"),
         snackbarHost = { SnackbarHost(snackbar) },
+        floatingActionButton = {
+            if (canAdd) {
+                ExtendedFloatingActionButton(
+                    onClick = { adding = true },
+                    icon = { Icon(Icons.Filled.BookmarkAdd, contentDescription = null) },
+                    text = { Text(stringResource(R.string.bookmarks_add)) },
+                    modifier = Modifier.testTag("bookmarks-add")
+                )
+            }
+        },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.bookmarks_title)) },
@@ -417,7 +455,7 @@ private fun BookmarkContent(
                     start = 16.dp,
                     end = 16.dp,
                     top = 4.dp,
-                    bottom = 24.dp
+                    bottom = 96.dp
                 ),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {

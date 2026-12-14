@@ -1,0 +1,31 @@
+<resources>
+    <string name="bookmark_share_target">Salva come segnalibro</string>
+    <string name="bookmark_add_title">Aggiungi segnalibro</string>
+    <string name="bookmark_add_account">Scegli account</string>
+    <string name="bookmark_add_edit_url">Modifica URL</string>
+    <string name="bookmark_add_paste">Incolla</string>
+    <string name="bookmark_add_invalid_url">Inserisci un indirizzo come https://example.com</string>
+    <string name="bookmark_add_no_link">Il testo condiviso non contiene un indirizzo web. Inseriscine uno qui sotto.</string>
+    <string name="bookmark_add_fetch_title">Recupera il titolo della pagina</string>
+    <string name="bookmark_add_fetching">Recupero del titolo della pagina…</string>
+    <string name="bookmark_add_fetched">Titolo dalla pagina</string>
+    <string name="bookmark_add_fetch_failed">Impossibile recuperare il titolo della pagina</string>
+    <string name="bookmark_add_name_fallback">Lascia vuoto per usare %1$s</string>
+    <string name="bookmark_add_tags_placeholder">#lettura #lavoro</string>
+    <string name="bookmark_add_description_tags">Le descrizioni non possono contenere #. Inserisci i tag nel campo dei tag.</string>
+    <string name="bookmark_add_duplicate">Già salvato come «%1$s». Salvando lo aggiorni e i suoi tag vengono mantenuti.</string>
+    <string name="bookmark_add_creates_note">%1$s verrà creato per i tuoi segnalibri.</string>
+    <string name="bookmark_add_update">Aggiorna segnalibro</string>
+    <string name="bookmark_add_invalid">Questo segnalibro non può essere scritto come riga Markdown. Controlla URL, nome e tag.</string>
+    <string name="bookmark_add_not_editable">La nota dei segnalibri è di sola lettura, cifrata o ha un conflitto di sincronizzazione.</string>
+    <string name="bookmark_add_being_edited">La nota dei segnalibri ha modifiche non salvate nell’editor. Salvala o chiudila e riprova.</string>
+    <string name="bookmark_add_failed">Impossibile salvare il segnalibro. Riprova.</string>
+    <string name="bookmark_add_saved">Segnalibro salvato</string>
+    <string name="bookmark_add_updated">Segnalibro aggiornato</string>
+    <string name="bookmark_add_view">Mostra segnalibri</string>
+    <string name="bookmark_add_done">Fatto</string>
+    <string name="bookmark_add_no_account">Aggiungi un account Nextcloud o una cartella locale in QOwnNotes per salvare i segnalibri.</string>
+    <string name="bookmark_add_open_app">Apri QOwnNotes</string>
+    <string name="bookmarks_add">Aggiungi segnalibro</string>
+    <string name="bookmarks_added">Segnalibro aggiunto</string>
+</resources>

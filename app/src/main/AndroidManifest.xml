@@ -51,6 +51,25 @@
                 <data android:mimeType="*/*" />
             </intent-filter>
         </activity>
+        <!--
+            A second share target for web addresses, listed in the share sheet as its own entry, so
+            a browser page becomes a bookmark in a sheet over the browser instead of a new note.
+        -->
+        <activity
+            android:name=".ShareBookmarkActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/bookmark_share_target"
+            android:taskAffinity=""
+            android:theme="@style/Theme.QOwnNotes.Sheet"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".CaptureNoteActivity"
             android:exported="false"

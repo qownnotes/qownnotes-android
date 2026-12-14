@@ -1,0 +1,31 @@
+<resources>
+    <string name="bookmark_share_target">Сохранить как закладку</string>
+    <string name="bookmark_add_title">Добавить закладку</string>
+    <string name="bookmark_add_account">Выбрать аккаунт</string>
+    <string name="bookmark_add_edit_url">Изменить URL</string>
+    <string name="bookmark_add_paste">Вставить</string>
+    <string name="bookmark_add_invalid_url">Введите адрес, например https://example.com</string>
+    <string name="bookmark_add_no_link">В переданном тексте нет веб-адреса. Введите его ниже.</string>
+    <string name="bookmark_add_fetch_title">Получить заголовок страницы</string>
+    <string name="bookmark_add_fetching">Получение заголовка страницы…</string>
+    <string name="bookmark_add_fetched">Заголовок со страницы</string>
+    <string name="bookmark_add_fetch_failed">Не удалось получить заголовок страницы</string>
+    <string name="bookmark_add_name_fallback">Оставьте пустым, чтобы использовать %1$s</string>
+    <string name="bookmark_add_tags_placeholder">#чтение #работа</string>
+    <string name="bookmark_add_description_tags">Описание не может содержать #. Укажите теги в поле тегов.</string>
+    <string name="bookmark_add_duplicate">Уже сохранено как «%1$s». При сохранении закладка обновится, а её теги сохранятся.</string>
+    <string name="bookmark_add_creates_note">Для закладок будет создан файл %1$s.</string>
+    <string name="bookmark_add_update">Обновить закладку</string>
+    <string name="bookmark_add_invalid">Эту закладку нельзя записать одной строкой Markdown. Проверьте URL, название и теги.</string>
+    <string name="bookmark_add_not_editable">Заметка с закладками доступна только для чтения, зашифрована или имеет конфликт синхронизации.</string>
+    <string name="bookmark_add_being_edited">В заметке с закладками есть несохранённые изменения в редакторе. Сохраните или закройте её и повторите попытку.</string>
+    <string name="bookmark_add_failed">Не удалось сохранить закладку. Повторите попытку.</string>
+    <string name="bookmark_add_saved">Закладка сохранена</string>
+    <string name="bookmark_add_updated">Закладка обновлена</string>
+    <string name="bookmark_add_view">Показать закладки</string>
+    <string name="bookmark_add_done">Готово</string>
+    <string name="bookmark_add_no_account">Добавьте аккаунт Nextcloud или локальную папку в QOwnNotes, чтобы сохранять закладки.</string>
+    <string name="bookmark_add_open_app">Открыть QOwnNotes</string>
+    <string name="bookmarks_add">Добавить закладку</string>
+    <string name="bookmarks_added">Закладка добавлена</string>
+</resources>

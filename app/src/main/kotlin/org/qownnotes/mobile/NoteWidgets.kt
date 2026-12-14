@@ -63,6 +63,9 @@ sealed interface WidgetRequest {
     data class OpenNote(val localId: String) : WidgetRequest
 
     data class CreateNote(val accountId: String) : WidgetRequest
+
+    /** Opens an account's bookmarks, such as after a shared link was saved as a bookmark. */
+    data class OpenBookmarks(val accountId: String) : WidgetRequest
 }
 
 internal object WidgetIntents {

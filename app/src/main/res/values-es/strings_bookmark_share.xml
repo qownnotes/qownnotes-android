@@ -1,0 +1,31 @@
+<resources>
+    <string name="bookmark_share_target">Guardar como marcador</string>
+    <string name="bookmark_add_title">Añadir marcador</string>
+    <string name="bookmark_add_account">Elegir cuenta</string>
+    <string name="bookmark_add_edit_url">Editar URL</string>
+    <string name="bookmark_add_paste">Pegar</string>
+    <string name="bookmark_add_invalid_url">Introduce una dirección como https://example.com</string>
+    <string name="bookmark_add_no_link">El texto compartido no contiene ninguna dirección web. Introduce una abajo.</string>
+    <string name="bookmark_add_fetch_title">Obtener el título de la página</string>
+    <string name="bookmark_add_fetching">Obteniendo el título de la página…</string>
+    <string name="bookmark_add_fetched">Título de la página</string>
+    <string name="bookmark_add_fetch_failed">No se pudo obtener el título de la página</string>
+    <string name="bookmark_add_name_fallback">Déjalo vacío para usar %1$s</string>
+    <string name="bookmark_add_tags_placeholder">#lectura #trabajo</string>
+    <string name="bookmark_add_description_tags">Las descripciones no pueden contener #. Pon las etiquetas en el campo de etiquetas.</string>
+    <string name="bookmark_add_duplicate">Ya está guardado como «%1$s». Al guardar se actualiza y se conservan sus etiquetas.</string>
+    <string name="bookmark_add_creates_note">Se creará %1$s para tus marcadores.</string>
+    <string name="bookmark_add_update">Actualizar marcador</string>
+    <string name="bookmark_add_invalid">Este marcador no se puede escribir como una línea de Markdown. Revisa la URL, el nombre y las etiquetas.</string>
+    <string name="bookmark_add_not_editable">La nota de marcadores es de solo lectura, está cifrada o tiene un conflicto de sincronización.</string>
+    <string name="bookmark_add_being_edited">La nota de marcadores tiene cambios sin guardar en el editor. Guárdala o ciérrala e inténtalo de nuevo.</string>
+    <string name="bookmark_add_failed">No se pudo guardar el marcador. Inténtalo de nuevo.</string>
+    <string name="bookmark_add_saved">Marcador guardado</string>
+    <string name="bookmark_add_updated">Marcador actualizado</string>
+    <string name="bookmark_add_view">Ver marcadores</string>
+    <string name="bookmark_add_done">Listo</string>
+    <string name="bookmark_add_no_account">Añade una cuenta de Nextcloud o una carpeta local en QOwnNotes para guardar marcadores.</string>
+    <string name="bookmark_add_open_app">Abrir QOwnNotes</string>
+    <string name="bookmarks_add">Añadir marcador</string>
+    <string name="bookmarks_added">Marcador añadido</string>
+</resources>

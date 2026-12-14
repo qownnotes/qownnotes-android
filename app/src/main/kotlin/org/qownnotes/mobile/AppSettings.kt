@@ -467,6 +467,13 @@ class AppSettings(context: Context, name: String = PREFERENCES) {
         state.value = path
     }
 
+    /** The account the last shared bookmark was saved in, offered first for the next one. */
+    fun lastBookmarkAccountId(): String? = preferences.getString(LAST_BOOKMARK_ACCOUNT, null)
+
+    fun setLastBookmarkAccountId(accountId: String) {
+        preferences.edit().putString(LAST_BOOKMARK_ACCOUNT, accountId).apply()
+    }
+
     fun removeBookmarksPath(accountId: String) {
         preferences.edit().remove("$BOOKMARKS_PATH_PREFIX$accountId").apply()
         mutableBookmarksPaths.remove(accountId)
@@ -607,6 +614,7 @@ class AppSettings(context: Context, name: String = PREFERENCES) {
         const val FOLDER_CREATIONS_PREFIX = "folderCreations."
         const val FOLDER_REMOVALS_PREFIX = "folderRemovals."
         const val BOOKMARKS_PATH_PREFIX = "bookmarksPath."
+        const val LAST_BOOKMARK_ACCOUNT = "lastBookmarkAccount"
         const val NEXTCLOUD_DECK_AVAILABLE_PREFIX = "nextcloudDeckAvailable."
         const val NEXTCLOUD_DECK_BOARD_PREFIX = "nextcloudDeckBoardId."
         const val NEXTCLOUD_DECK_STACK_PREFIX = "nextcloudDeckStackId."

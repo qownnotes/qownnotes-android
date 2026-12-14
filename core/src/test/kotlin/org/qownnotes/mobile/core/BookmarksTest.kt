@@ -175,4 +175,85 @@ class BookmarksTest {
                 .map(Bookmark::name)
         )
     }
+
+    @Test
+    fun addsTheFirstBookmarkToAnEmptyOrHeadingOnlyNote() {
+        val bookmark = Bookmark("https://example.com", "Example", listOf("web"), "A site")
+        assertEquals(
+            "- [Example](https://example.com) #web A site\n",
+            addBookmark("", bookmark)
+        )
+        assertEquals(
+            "# Bookmarks\n\n- [Example](https://example.com) #web A site\n",
+            addBookmark("# Bookmarks\n\n", bookmark)
+        )
+        assertEquals(
+            "# Bookmarks\r\nIntro\r\n\r\n- [Example](https://example.com) #web A site\r\n",
+            addBookmark("# Bookmarks\r\nIntro", bookmark)
+        )
+    }
+
+    @Test
+    fun continuesTheListThatEndsTheNoteWithItsMarker() {
+        assertEquals(
+            "# Links\n\n  * [One](https://one.example)\n* [Two](https://two.example)\n",
+            addBookmark(
+                "# Links\n\n  * [One](https://one.example)\n\n\n",
+                Bookmark("https://two.example", "Two")
+            )
+        )
+    }
+
+    @Test
+    fun updatesAnExistingUrlAndKeepsItsTagsAndDescription() {
+        val source =
+            "- [Old](https://example.com) #keep Old description\n- [Other](https://o.example)"
+        assertEquals(
+            "- [New](https://example.com) #keep #new Old description\n" +
+                "- [Other](https://o.example)",
+            addBookmark(source, Bookmark("https://example.com", "New", listOf("new", "keep")))
+        )
+        assertEquals(
+            "- [New](https://example.com) #keep Fresh\n- [Other](https://o.example)",
+            addBookmark(source, Bookmark("https://example.com", "New", description = "Fresh"))
+        )
+    }
+
+    @Test
+    fun refusesToAddBookmarksThatCannotRoundTrip() {
+        listOf(
+            Bookmark("https://example.com", ""),
+            Bookmark("https://example.com", "[Nested]"),
+            Bookmark("not a url", "Name"),
+            Bookmark("https://example.com", "Name", description = "Has #tag")
+        ).forEach { assertNull(it.toString(), addBookmark("# Bookmarks\n", it)) }
+    }
+
+    @Test
+    fun cleansNamesIntoASingleBracketFreeLine() {
+        assertEquals(
+            "Release (beta) notes - Example",
+            cleanBookmarkName("  Release [beta]\n notes\u00A0-\tExample ")
+        )
+        assertEquals(200, cleanBookmarkName("x".repeat(500)).length)
+    }
+
+    @Test
+    fun encodesParenthesesSoTheLinkKeepsTheWholeAddress() {
+        val url = normalizeBookmarkUrl(" https://en.wikipedia.org/wiki/Kotlin_(language) ")
+        assertEquals("https://en.wikipedia.org/wiki/Kotlin_%28language%29", url)
+        assertEquals(
+            listOf(url),
+            parseBookmarks(addBookmark("", Bookmark(url, "Kotlin"))!!).map(Bookmark::url)
+        )
+    }
+
+    @Test
+    fun readsTagsWithOrWithoutHashes() {
+        assertEquals(
+            listOf("work", "read", "later"),
+            parseBookmarkTags(" #work read  #later #work ")
+        )
+        assertEquals(emptyList<String>(), parseBookmarkTags("  # "))
+    }
 }

@@ -1,0 +1,31 @@
+<resources>
+    <string name="bookmark_share_target">Salvar como favorito</string>
+    <string name="bookmark_add_title">Adicionar favorito</string>
+    <string name="bookmark_add_account">Escolher conta</string>
+    <string name="bookmark_add_edit_url">Editar URL</string>
+    <string name="bookmark_add_paste">Colar</string>
+    <string name="bookmark_add_invalid_url">Digite um endereço como https://example.com</string>
+    <string name="bookmark_add_no_link">O texto compartilhado não contém um endereço da web. Digite um abaixo.</string>
+    <string name="bookmark_add_fetch_title">Buscar o título da página</string>
+    <string name="bookmark_add_fetching">Buscando o título da página…</string>
+    <string name="bookmark_add_fetched">Título da página</string>
+    <string name="bookmark_add_fetch_failed">Não foi possível buscar o título da página</string>
+    <string name="bookmark_add_name_fallback">Deixe vazio para usar %1$s</string>
+    <string name="bookmark_add_tags_placeholder">#leitura #trabalho</string>
+    <string name="bookmark_add_description_tags">Descrições não podem conter #. Coloque as tags no campo de tags.</string>
+    <string name="bookmark_add_duplicate">Já salvo como “%1$s”. Salvar o atualiza e mantém suas tags.</string>
+    <string name="bookmark_add_creates_note">%1$s será criado para seus favoritos.</string>
+    <string name="bookmark_add_update">Atualizar favorito</string>
+    <string name="bookmark_add_invalid">Este favorito não pode ser escrito como uma linha Markdown. Verifique a URL, o nome e as tags.</string>
+    <string name="bookmark_add_not_editable">A nota de favoritos é somente leitura, criptografada ou tem um conflito de sincronização.</string>
+    <string name="bookmark_add_being_edited">A nota de favoritos tem alterações não salvas no editor. Salve-a ou feche-a e tente novamente.</string>
+    <string name="bookmark_add_failed">Não foi possível salvar o favorito. Tente novamente.</string>
+    <string name="bookmark_add_saved">Favorito salvo</string>
+    <string name="bookmark_add_updated">Favorito atualizado</string>
+    <string name="bookmark_add_view">Ver favoritos</string>
+    <string name="bookmark_add_done">Concluído</string>
+    <string name="bookmark_add_no_account">Adicione uma conta Nextcloud ou uma pasta local no QOwnNotes para salvar favoritos.</string>
+    <string name="bookmark_add_open_app">Abrir o QOwnNotes</string>
+    <string name="bookmarks_add">Adicionar favorito</string>
+    <string name="bookmarks_added">Favorito adicionado</string>
+</resources>

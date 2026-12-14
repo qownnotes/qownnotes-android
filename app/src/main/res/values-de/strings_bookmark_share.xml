@@ -1,0 +1,31 @@
+<resources>
+    <string name="bookmark_share_target">Als Lesezeichen speichern</string>
+    <string name="bookmark_add_title">Lesezeichen hinzufügen</string>
+    <string name="bookmark_add_account">Konto wählen</string>
+    <string name="bookmark_add_edit_url">URL bearbeiten</string>
+    <string name="bookmark_add_paste">Einfügen</string>
+    <string name="bookmark_add_invalid_url">Gib eine Adresse wie https://example.com ein</string>
+    <string name="bookmark_add_no_link">Der geteilte Text enthält keine Webadresse. Gib unten eine ein.</string>
+    <string name="bookmark_add_fetch_title">Seitentitel abrufen</string>
+    <string name="bookmark_add_fetching">Seitentitel wird abgerufen…</string>
+    <string name="bookmark_add_fetched">Titel der Seite</string>
+    <string name="bookmark_add_fetch_failed">Der Seitentitel konnte nicht abgerufen werden</string>
+    <string name="bookmark_add_name_fallback">Leer lassen, um %1$s zu verwenden</string>
+    <string name="bookmark_add_tags_placeholder">#lesen #arbeit</string>
+    <string name="bookmark_add_description_tags">Beschreibungen dürfen kein # enthalten. Schlagwörter gehören in das Schlagwortfeld.</string>
+    <string name="bookmark_add_duplicate">Bereits als „%1$s“ gespeichert. Beim Speichern wird es aktualisiert und seine Schlagwörter bleiben erhalten.</string>
+    <string name="bookmark_add_creates_note">%1$s wird für deine Lesezeichen angelegt.</string>
+    <string name="bookmark_add_update">Lesezeichen aktualisieren</string>
+    <string name="bookmark_add_invalid">Dieses Lesezeichen passt nicht in eine Markdown-Zeile. Prüfe URL, Name und Schlagwörter.</string>
+    <string name="bookmark_add_not_editable">Die Lesezeichen-Notiz ist schreibgeschützt, verschlüsselt oder hat einen Synchronisationskonflikt.</string>
+    <string name="bookmark_add_being_edited">Die Lesezeichen-Notiz hat ungespeicherte Änderungen im Editor. Speichere oder schließe sie und versuche es erneut.</string>
+    <string name="bookmark_add_failed">Das Lesezeichen konnte nicht gespeichert werden. Bitte versuche es erneut.</string>
+    <string name="bookmark_add_saved">Lesezeichen gespeichert</string>
+    <string name="bookmark_add_updated">Lesezeichen aktualisiert</string>
+    <string name="bookmark_add_view">Lesezeichen anzeigen</string>
+    <string name="bookmark_add_done">Fertig</string>
+    <string name="bookmark_add_no_account">Füge in QOwnNotes ein Nextcloud-Konto oder einen lokalen Ordner hinzu, um Lesezeichen zu speichern.</string>
+    <string name="bookmark_add_open_app">QOwnNotes öffnen</string>
+    <string name="bookmarks_add">Lesezeichen hinzufügen</string>
+    <string name="bookmarks_added">Lesezeichen hinzugefügt</string>
+</resources>

@@ -82,6 +82,8 @@ when the screen stops.
 An offline bookmark browser parses QOwnNotes Desktop-compatible list bookmarks from an
 account-scoped relative Markdown path, `Bookmarks.md` by default. It searches bookmark names, URLs,
 and descriptions, supports AND-style tag filtering, and opens only safe HTTP or HTTPS destinations.
+Web addresses shared from a browser or another app become bookmarks through a separate share
+target that opens as a sheet over the sharing app and fetches the page title.
 
 Note tags are read from and written to the QOwnNotes desktop `notes.sqlite` in the Nextcloud notes
 folder (ADR 0006). The note list shows each note's tags and filters by one or more tags with AND
@@ -1279,6 +1281,27 @@ line endings, saves locally before scheduling sync, and rejects a changed source
 Cards also offer an edit dialog for names, URLs, tags, and descriptions with the same save guards.
 Editing updates every duplicate exact URL, preserving list markers and surrounding Markdown. Invalid
 or unrepresentable fields and URL collisions with another bookmark are rejected before saving.
+
+Bookmarks are added through a **Save as bookmark** share target, separate from the note share
+target and limited to `text/plain`, or through the bookmark page's add button. Both use one bottom
+sheet. The share target is a translucent `ShareBookmarkActivity` that stays over the sharing app
+and closes after a short confirmation, offering to open the bookmark page.
+
+- The first `http`/`https` address in the shared text is used; a subject that is not an address,
+  which browsers send as the page title, is the initial name and suppresses the title lookup.
+- Otherwise the app downloads the start of the page, at most 2 MiB and only until the title is
+  found, following up to five web redirects and trying HTTPS before plain HTTP. It prefers the
+  `<title>`, falling back to `og:title` or `twitter:title` when the title is missing or only the
+  site name. Failures leave the name to the user, and an empty name falls back to the host.
+- The account defaults to the one last used for a bookmark. Existing tags from the note are
+  offered as chips, and an already bookmarked URL is shown and updated instead of duplicated:
+  it takes the new name, keeps its tags alongside new ones, and keeps its description unless a
+  new one is given.
+- A new entry is appended at the end of the note, continuing a final list with its marker. A
+  missing bookmarks note is created at the configured path. Parentheses and spaces in URLs are
+  percent-encoded so the Markdown link keeps the whole address.
+- Saving uses the same writability guards as editing and is refused while the note has unsaved
+  editor changes, so it never overwrites a draft, conflict, read-only, or encrypted note.
 
 ### Implemented Note Tags
 
