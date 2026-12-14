@@ -4060,7 +4060,7 @@ class AppLaunchTest {
         val content = (1..120).joinToString("\n") { "- [ ] Task $it" }
         importAccount("alice", "Long checklist", "etag-1", 10, content)
         composeRule.onNodeWithText("Long checklist").performClick()
-        composeRule.waitForTag("markdown-view")
+        composeRule.waitUntilDisplayed("note-fast-scroll")
         val initialTop = screenTopOf(R.id.markdown_view)
         composeRule.onNodeWithTag("note-fast-scroll").performTouchInput { swipeDown() }
         composeRule.waitUntil(timeoutMillis = 10_000) {
@@ -4302,7 +4302,7 @@ class AppLaunchTest {
             (1..80).joinToString("\n\n") { "Paragraph $it of a note that is longer than a screen." }
         )
         composeRule.onNodeWithText("Long note").performClick()
-        composeRule.onNodeWithTag("note-fast-scroll").assertIsDisplayed()
+        composeRule.waitUntilDisplayed("note-fast-scroll")
         val before = screenTopOf(R.id.markdown_view)
 
         composeRule.onNodeWithTag("note-fast-scroll").performTouchInput { swipeDown() }
