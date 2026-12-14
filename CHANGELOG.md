@@ -10,16 +10,12 @@ zero-based increasing release counter within the month. See [the release guide](
 
 ### Added
 
-- Save web pages as bookmarks from a browser or any other app with the new **Save as bookmark**
-  share target. It opens as a sheet over the sharing app, fetches the page title automatically,
-  suggests your existing bookmark tags, and updates a page you already bookmarked instead of
-  adding it twice. The bookmarks note is created if it does not exist yet. The bookmark page
-  also has an **Add bookmark** button for typing or pasting an address.
-
-### Changed
-
-- The Android share sheet labels the note action **New note** to distinguish it from
-  **Save as bookmark**.
+- Share to **QOwnNotes** from a browser or another app. Text containing a web link offers
+  a link preview and clear **New note** and **Save as bookmark** actions; plain text without a
+  link creates a note directly.
+  The bookmark sheet opens over the sharing app, fetches the page title automatically,
+  suggests your existing tags, and updates a page you already bookmarked instead of adding it
+  twice. The bookmark page also has an **Add bookmark** button for typing or pasting an address.
 
 ## [26.12.0] - 2026-12-11
 

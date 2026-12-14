@@ -5,7 +5,9 @@
     <string name="bookmark_add_edit_url">编辑 URL</string>
     <string name="bookmark_add_paste">粘贴</string>
     <string name="bookmark_add_invalid_url">请输入地址，例如 https://example.com</string>
-    <string name="bookmark_add_no_link">分享的文本中没有网址。请在下方输入。</string>
+    <string name="share_link_title">保存分享的链接</string>
+    <string name="share_link_note_description">保留分享的全部文字。</string>
+    <string name="share_link_bookmark_description">将链接添加到书签。</string>
     <string name="bookmark_add_fetch_title">获取页面标题</string>
     <string name="bookmark_add_fetching">正在获取页面标题…</string>
     <string name="bookmark_add_fetched">来自页面的标题</string>

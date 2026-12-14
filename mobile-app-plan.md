@@ -82,8 +82,8 @@ when the screen stops.
 An offline bookmark browser parses QOwnNotes Desktop-compatible list bookmarks from an
 account-scoped relative Markdown path, `Bookmarks.md` by default. It searches bookmark names, URLs,
 and descriptions, supports AND-style tag filtering, and opens only safe HTTP or HTTPS destinations.
-Web addresses shared from a browser or another app become bookmarks through a separate share
-target that opens as a sheet over the sharing app and fetches the page title.
+Sharing text with a web address to QOwnNotes offers to create a note or save a bookmark. The
+bookmark sheet opens over the sharing app and fetches the page title.
 
 Note tags are read from and written to the QOwnNotes desktop `notes.sqlite` in the Nextcloud notes
 folder (ADR 0006). The note list shows each note's tags and filters by one or more tags with AND
@@ -1282,10 +1282,11 @@ Cards also offer an edit dialog for names, URLs, tags, and descriptions with the
 Editing updates every duplicate exact URL, preserving list markers and surrounding Markdown. Invalid
 or unrepresentable fields and URL collisions with another bookmark are rejected before saving.
 
-Bookmarks are added through a **Save as bookmark** share target, separate from the note share
-target and limited to `text/plain`, or through the bookmark page's add button. Both use one bottom
-sheet. The share target is a translucent `ShareBookmarkActivity` that stays over the sharing app
-and closes after a short confirmation, offering to open the bookmark page.
+Android offers one **QOwnNotes** share target. The translucent `ShareActivity` forwards files to
+the attachment picker and text without a web address directly to the note flow. For text containing
+a web address, it offers **New note** or **Save as bookmark** over the sharing app. The bookmark
+action and the bookmark page's add button use the same bottom sheet. After saving a shared
+bookmark, the sheet closes after a short confirmation and offers to open the bookmark page.
 
 - The first `http`/`https` address in the shared text is used; a subject that is not an address,
   which browsers send as the page title, is the initial name and suppresses the title lookup.

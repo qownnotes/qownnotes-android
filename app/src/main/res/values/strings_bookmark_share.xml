@@ -5,7 +5,9 @@
     <string name="bookmark_add_edit_url">Edit URL</string>
     <string name="bookmark_add_paste">Paste</string>
     <string name="bookmark_add_invalid_url">Enter an address such as https://example.com</string>
-    <string name="bookmark_add_no_link">The shared text contains no web address. Enter one below.</string>
+    <string name="share_link_title">Save shared link</string>
+    <string name="share_link_note_description">Keep all the shared text.</string>
+    <string name="share_link_bookmark_description">Add the link to your bookmarks.</string>
     <string name="bookmark_add_fetch_title">Fetch page title</string>
     <string name="bookmark_add_fetching">Fetching the page title…</string>
     <string name="bookmark_add_fetched">Title from the page</string>

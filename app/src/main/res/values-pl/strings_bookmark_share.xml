@@ -5,7 +5,9 @@
     <string name="bookmark_add_edit_url">Edytuj URL</string>
     <string name="bookmark_add_paste">Wklej</string>
     <string name="bookmark_add_invalid_url">Wpisz adres, np. https://example.com</string>
-    <string name="bookmark_add_no_link">Udostępniony tekst nie zawiera adresu internetowego. Wpisz go poniżej.</string>
+    <string name="share_link_title">Zapisz udostępniony link</string>
+    <string name="share_link_note_description">Zachowaj cały udostępniony tekst.</string>
+    <string name="share_link_bookmark_description">Dodaj link do zakładek.</string>
     <string name="bookmark_add_fetch_title">Pobierz tytuł strony</string>
     <string name="bookmark_add_fetching">Pobieranie tytułu strony…</string>
     <string name="bookmark_add_fetched">Tytuł ze strony</string>

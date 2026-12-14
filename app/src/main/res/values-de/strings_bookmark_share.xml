@@ -5,7 +5,9 @@
     <string name="bookmark_add_edit_url">URL bearbeiten</string>
     <string name="bookmark_add_paste">Einfügen</string>
     <string name="bookmark_add_invalid_url">Gib eine Adresse wie https://example.com ein</string>
-    <string name="bookmark_add_no_link">Der geteilte Text enthält keine Webadresse. Gib unten eine ein.</string>
+    <string name="share_link_title">Geteilten Link speichern</string>
+    <string name="share_link_note_description">Den gesamten geteilten Text übernehmen.</string>
+    <string name="share_link_bookmark_description">Den Link zu deinen Lesezeichen hinzufügen.</string>
     <string name="bookmark_add_fetch_title">Seitentitel abrufen</string>
     <string name="bookmark_add_fetching">Seitentitel wird abgerufen…</string>
     <string name="bookmark_add_fetched">Titel der Seite</string>

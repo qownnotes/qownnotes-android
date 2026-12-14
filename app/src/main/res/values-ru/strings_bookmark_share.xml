@@ -5,7 +5,9 @@
     <string name="bookmark_add_edit_url">Изменить URL</string>
     <string name="bookmark_add_paste">Вставить</string>
     <string name="bookmark_add_invalid_url">Введите адрес, например https://example.com</string>
-    <string name="bookmark_add_no_link">В переданном тексте нет веб-адреса. Введите его ниже.</string>
+    <string name="share_link_title">Сохранить полученную ссылку</string>
+    <string name="share_link_note_description">Сохранить весь полученный текст.</string>
+    <string name="share_link_bookmark_description">Добавить ссылку в закладки.</string>
     <string name="bookmark_add_fetch_title">Получить заголовок страницы</string>
     <string name="bookmark_add_fetching">Получение заголовка страницы…</string>
     <string name="bookmark_add_fetched">Заголовок со страницы</string>

@@ -34,7 +34,7 @@ local, Nextcloud, and remote-image data are handled.
   subfolder view, with per-account selections and folder-scoped search that work offline.
 - Browse and search QOwnNotes-style bookmarks from an account-specific Markdown note, with
   `Bookmarks.md` used by default and optional tag filtering. Edit or delete bookmarks directly,
-  including while offline. Share a web page from a browser with **Save as bookmark** to add it
+  including while offline. Share a web page to **QOwnNotes** and choose **Save as bookmark** to add it
   with its page title fetched automatically.
 - Create a note from text shared by another Android application.
 - Share a file from another app to create a note or append it to an existing note. Shared files

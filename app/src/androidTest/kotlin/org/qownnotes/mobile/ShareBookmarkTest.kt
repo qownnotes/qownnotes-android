@@ -1,9 +1,10 @@
 package org.qownnotes.mobile
 
+import android.content.ClipData
+import android.content.ContentValues
 import android.content.Intent
+import android.provider.MediaStore
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -12,10 +13,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -30,6 +31,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.qownnotes.mobile.core.Account
 import org.qownnotes.mobile.core.Note
+import org.qownnotes.mobile.core.SharedText
 import org.qownnotes.mobile.core.SyncState
 
 /** Saving a web address another application shared as a bookmark, in a sheet over that app. */
@@ -53,41 +55,34 @@ class ShareBookmarkTest {
     fun tearDown() = runBlocking { application.reset() }
 
     @Test
-    fun offersASeparateShareTargetForWebAddressesOnly() {
-        val context = application
-        fun targets(type: String) = context.packageManager.queryIntentActivities(
-            Intent(Intent.ACTION_SEND).setType(type).setPackage(context.packageName),
-            0
-        ).map { it.activityInfo.name }
-
-        assertTrue(ShareBookmarkActivity::class.java.name in targets("text/plain"))
-        assertTrue(MainActivity::class.java.name in targets("text/plain"))
-        assertTrue(ShareBookmarkActivity::class.java.name !in targets("image/png"))
-    }
-
-    @Test
     fun readsTheAddressAndTitleABrowserShares() {
         assertEquals(
             SharedBookmark("https://example.com/a", "Example page"),
-            sharedBookmarkOf(share("https://example.com/a", subject = "Example page"))
+            sharedBookmarkOf(SharedText(text = "https://example.com/a", subject = "Example page"))
         )
         assertEquals(
             SharedBookmark("https://example.com/b", null),
-            sharedBookmarkOf(share("Look at this: https://example.com/b.", "https://example.com/b"))
+            sharedBookmarkOf(
+                SharedText(
+                    text = "Look at this: https://example.com/b.",
+                    subject = "https://example.com/b"
+                )
+            )
         )
         assertEquals(
-            SharedBookmark(null, "Just a note"),
-            sharedBookmarkOf(share("no link", "Just a note"))
+            SharedBookmark("https://example.com/c", null),
+            sharedBookmarkOf(SharedText(text = "See this page", subject = "https://example.com/c"))
         )
-        assertEquals(SharedBookmark(null, null), sharedBookmarkOf(Intent(Intent.ACTION_MAIN)))
+        assertNull(sharedBookmarkOf(SharedText(text = "no link", subject = "Just a note")))
     }
 
     @Test
     fun createsTheBookmarksNoteWithTheFetchedPageTitle() {
         application.fakePageTitles["https://example.com/article"] = "An [example] article"
-        ActivityScenario.launch<ShareBookmarkActivity>(
+        ActivityScenario.launch<ShareActivity>(
             share("https://example.com/article")
         ).use { scenario ->
+            chooseBookmark()
             waitForTag("add-bookmark-sheet")
             compose.onNodeWithTag("add-bookmark-link").assertIsDisplayed()
             compose.waitUntil(10_000) {
@@ -130,9 +125,10 @@ class ShareBookmarkTest {
             )
         }
         application.fakePageTitles["https://example.com/a"] = "Fetched title"
-        ActivityScenario.launch<ShareBookmarkActivity>(
+        ActivityScenario.launch<ShareActivity>(
             share("https://example.com/a", subject = "Shared title")
         ).use { scenario ->
+            chooseBookmark()
             waitForTag("add-bookmark-duplicate")
             compose.onNodeWithTag("add-bookmark-name").assertTextContains("Shared title")
             compose.onNodeWithTag("add-bookmark-tag-keep").assertIsDisplayed()
@@ -149,37 +145,103 @@ class ShareBookmarkTest {
     }
 
     @Test
-    fun asksForAnAddressWhenTheShareHasNone() {
-        ActivityScenario.launch<ShareBookmarkActivity>(share("Only words")).use {
-            waitForTag("add-bookmark-url")
-            compose.onNodeWithText(application.getString(R.string.bookmark_add_no_link))
-                .assertIsDisplayed()
-            compose.onNodeWithTag("add-bookmark-save").performScrollTo().assertIsNotEnabled()
-            compose.onNodeWithTag("add-bookmark-url").performTextInput("example.com")
-            compose.onNodeWithTag("add-bookmark-save").assertIsNotEnabled()
-            compose.onNodeWithTag(
-                "add-bookmark-url"
-            ).performTextReplacement("https://example.com/x")
-            // Without a fetched title the host names the bookmark.
-            compose.waitUntil(10_000) {
-                runCatching {
-                    compose.onNodeWithTag("add-bookmark-save").assertIsEnabled()
-                }.isSuccess
-            }
+    fun sharesPlainTextDirectlyAsANote() {
+        ActivityScenario.launch<ShareActivity>(share("Only words", "A quotation")).use {
+            awaitNote("# A quotation\n\nOnly words\n")
         }
-        assertNull(bookmarksNote())
+    }
+
+    @Test
+    fun offersToCreateANoteFromTheEntireSharedTextWithALink() {
+        val text = "Look at https://example.com/a later"
+        ActivityScenario.launch<ShareActivity>(share(text, "Reading list")).use { scenario ->
+            waitForTag("shared-link-note")
+            compose.onNodeWithText("Reading list").assertIsDisplayed()
+            compose.onNodeWithText("https://example.com/a").assertIsDisplayed()
+            compose.onNodeWithTag("shared-link-bookmark").assertIsDisplayed()
+            assertTrue(notes().isEmpty())
+            scenario.recreate()
+            waitForTag("shared-link-note")
+            compose.onNodeWithTag("shared-link-note").performClick()
+            awaitNote("# Reading list\n\n$text\n")
+        }
+        assertTrue(application.pageTitleRequests.isEmpty())
+    }
+
+    @Test
+    fun cancelsTheLinkChoiceWithoutSavingAnything() {
+        ActivityScenario.launch<ShareActivity>(share("https://example.com/a")).use { scenario ->
+            waitForTag("shared-link-note")
+            compose.onNodeWithText(application.getString(R.string.ui_cancel)).performClick()
+            compose.waitUntil(10_000) { scenario.state == Lifecycle.State.DESTROYED }
+        }
+        assertTrue(notes().isEmpty())
+        assertTrue(application.pageTitleRequests.isEmpty())
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = 29)
+    fun sendsASharedTextFileToTheAttachmentPickerEvenWithALinkInItsCaption() {
+        val resolver = application.contentResolver
+        val file = requireNotNull(
+            resolver.insert(
+                MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, "Reading list.txt")
+                    put(MediaStore.Downloads.MIME_TYPE, "text/plain")
+                }
+            )
+        )
+        try {
+            resolver.openOutputStream(file)!!.use { it.write("A list of links".toByteArray()) }
+            val intent = share("See https://example.com/a")
+                .putExtra(Intent.EXTRA_STREAM, file)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                .apply { clipData = ClipData.newRawUri(null, file) }
+
+            ActivityScenario.launch<ShareActivity>(intent).use { scenario ->
+                waitForTag("save-shared-file")
+                assertEquals(Lifecycle.State.DESTROYED, scenario.state)
+                compose.onNodeWithTag("shared-link-bookmark").assertDoesNotExist()
+                assertTrue(notes().isEmpty())
+                val ready = application.component.fileShare.value as FileShareState.Ready
+                assertEquals(
+                    "A list of links",
+                    ready.file.open().bufferedReader().use {
+                        it.readText()
+                    }
+                )
+            }
+        } finally {
+            resolver.delete(file, null, null)
+        }
+    }
+
+    private fun chooseBookmark() {
+        waitForTag("shared-link-bookmark")
+        compose.onNodeWithTag("shared-link-bookmark").performClick()
+    }
+
+    private fun awaitNote(content: String) {
+        compose.waitUntil(10_000) {
+            val noteId = notes().singleOrNull()?.localId ?: return@waitUntil false
+            runBlocking { application.component.noteRepository.get(noteId)?.content } == content
+        }
+    }
+
+    private fun notes() = runBlocking {
+        application.component.noteRepository.observeNotes(ACCOUNT).first()
     }
 
     private fun bookmarksNote(): Note? = runBlocking {
         application.component.noteRepository.observeNoteAt(ACCOUNT, "", "Bookmarks").first()
     }
 
-    private fun share(text: String, subject: String? = null) =
-        Intent(application, ShareBookmarkActivity::class.java)
-            .setAction(Intent.ACTION_SEND)
-            .setType("text/plain")
-            .putExtra(Intent.EXTRA_TEXT, text)
-            .apply { subject?.let { putExtra(Intent.EXTRA_SUBJECT, it) } }
+    private fun share(text: String, subject: String? = null) = Intent(Intent.ACTION_SEND)
+        .setPackage(application.packageName)
+        .setType("text/plain")
+        .putExtra(Intent.EXTRA_TEXT, text)
+        .apply { subject?.let { putExtra(Intent.EXTRA_SUBJECT, it) } }
 
     private fun waitForTag(tag: String) = compose.waitUntil(10_000) {
         compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()

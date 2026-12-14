@@ -123,8 +123,7 @@ internal fun AddBookmarkSheet(
     showConfirmation: Boolean,
     onDismiss: () -> Unit,
     onSaved: (accountId: String, result: BookmarkAddResult) -> Unit = { _, _ -> },
-    onViewBookmarks: ((accountId: String) -> Unit)? = null,
-    missingLinkNotice: Boolean = false
+    onViewBookmarks: ((accountId: String) -> Unit)? = null
 ) {
     val sheetState = rememberExpandedSheetState()
     val scope = rememberCoroutineScope()
@@ -153,7 +152,6 @@ internal fun AddBookmarkSheet(
             initialName = initialName,
             canChooseAccount = canChooseAccount,
             showConfirmation = showConfirmation,
-            missingLinkNotice = missingLinkNotice,
             onSavingChange = { saving = it },
             onClose = close,
             onSaved = { accountId, result ->
@@ -176,7 +174,6 @@ private fun AddBookmarkContent(
     initialName: String?,
     canChooseAccount: Boolean,
     showConfirmation: Boolean,
-    missingLinkNotice: Boolean,
     onSavingChange: (Boolean) -> Unit,
     onClose: () -> Unit,
     onSaved: (String, BookmarkAddResult) -> Unit,
@@ -203,7 +200,6 @@ private fun AddBookmarkContent(
                 canChooseAccount = canChooseAccount,
                 initialUrl = initialUrl,
                 initialName = initialName,
-                missingLinkNotice = missingLinkNotice,
                 onSelectAccount = { accountId = it },
                 onSavingChange = onSavingChange,
                 onCancel = onClose,
@@ -241,7 +237,6 @@ private fun AddBookmarkForm(
     canChooseAccount: Boolean,
     initialUrl: String,
     initialName: String?,
-    missingLinkNotice: Boolean,
     onSelectAccount: (String) -> Unit,
     onSavingChange: (Boolean) -> Unit,
     onCancel: () -> Unit,
@@ -383,10 +378,6 @@ private fun AddBookmarkForm(
             canChooseAccount = canChooseAccount && accounts.size > 1 && !saving,
             onSelectAccount = onSelectAccount
         )
-
-        if (missingLinkNotice && initialUrl.isBlank()) {
-            DialogNotice(stringResource(R.string.bookmark_add_no_link))
-        }
 
         Crossfade(
             targetState = editingUrl || !urlValid,

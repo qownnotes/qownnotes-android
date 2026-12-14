@@ -11,7 +11,6 @@ import android.text.style.StyleSpan
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -95,19 +94,24 @@ class ShareIntentTest {
     }
 
     /**
-     * The application has to be offered in the system share sheet at all, and a share has to reach
-     * the note the user is looking at rather than a second copy of the application behind it.
+     * Android should offer just the app name. Forwarding a share to MainActivity must reach the
+     * running instance rather than opening a second copy.
      */
     @Test
-    fun offersItselfAsASingleInstancedShareTargetForText() {
+    fun offersOneShareTargetUnderTheAppName() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val target = shareTargetFor("text/plain")
+        val target = shareTargetsFor("text/plain").single()
 
-        assertNotNull("the application is not offered as a share target", target)
-        assertEquals(ActivityInfo.LAUNCH_SINGLE_TASK, target?.activityInfo?.launchMode)
+        assertEquals(ShareActivity::class.java.name, target.activityInfo.name)
         assertEquals(
-            context.getString(R.string.share_to_new_note),
-            target?.loadLabel(context.packageManager)?.toString()
+            context.getString(R.string.app_name),
+            target.loadLabel(context.packageManager).toString()
+        )
+        assertEquals(
+            ActivityInfo.LAUNCH_SINGLE_TASK,
+            Intent(context, MainActivity::class.java)
+                .resolveActivityInfo(context.packageManager, 0)
+                ?.launchMode
         )
     }
 
@@ -117,21 +121,28 @@ class ShareIntentTest {
      */
     @Test
     fun offersItselfForTextSubtypesOtherThanPlain() {
-        assertNotNull("no share target for text/html", shareTargetFor("text/html"))
-        assertNotNull("no share target for text/markdown", shareTargetFor("text/markdown"))
+        assertSameShareTarget("text/html")
+        assertSameShareTarget("text/markdown")
     }
 
     @Test
     fun offersItselfForScreenshotsAndOtherFiles() {
-        assertNotNull("no share target for image/png", shareTargetFor("image/png"))
-        assertNotNull("no share target for application/pdf", shareTargetFor("application/pdf"))
+        assertSameShareTarget("image/png")
+        assertSameShareTarget("application/pdf")
     }
 
-    private fun shareTargetFor(type: String): ResolveInfo? {
+    private fun assertSameShareTarget(type: String) {
+        assertEquals(
+            type,
+            listOf(ShareActivity::class.java.name),
+            shareTargetsFor(type).map { it.activityInfo.name }
+        )
+    }
+
+    private fun shareTargetsFor(type: String): List<ResolveInfo> {
         val context = ApplicationProvider.getApplicationContext<Context>()
         return context.packageManager
             .queryIntentActivities(sendIntent(type).setPackage(context.packageName), 0)
-            .firstOrNull { it.activityInfo.name == MainActivity::class.java.name }
     }
 
     private fun sendIntent(type: String) = Intent(Intent.ACTION_SEND).setType(type)

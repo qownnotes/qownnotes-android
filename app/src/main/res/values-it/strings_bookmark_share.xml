@@ -5,7 +5,9 @@
     <string name="bookmark_add_edit_url">Modifica URL</string>
     <string name="bookmark_add_paste">Incolla</string>
     <string name="bookmark_add_invalid_url">Inserisci un indirizzo come https://example.com</string>
-    <string name="bookmark_add_no_link">Il testo condiviso non contiene un indirizzo web. Inseriscine uno qui sotto.</string>
+    <string name="share_link_title">Salva il link condiviso</string>
+    <string name="share_link_note_description">Conserva tutto il testo condiviso.</string>
+    <string name="share_link_bookmark_description">Aggiungi il link ai tuoi segnalibri.</string>
     <string name="bookmark_add_fetch_title">Recupera il titolo della pagina</string>
     <string name="bookmark_add_fetching">Recupero del titolo della pagina…</string>
     <string name="bookmark_add_fetched">Titolo dalla pagina</string>

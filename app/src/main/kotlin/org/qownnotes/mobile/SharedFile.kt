@@ -51,20 +51,20 @@ internal fun sharedFileUri(intent: Intent?): Uri? {
             ?.takeIf { it.scheme == "content" || it.scheme == "file" }
 }
 
+internal fun Context.hasSharedFileReadGrant(uri: Uri): Boolean = checkUriPermission(
+    uri,
+    Process.myPid(),
+    Process.myUid(),
+    Intent.FLAG_GRANT_READ_URI_PERMISSION
+) == PackageManager.PERMISSION_GRANTED
+
 internal suspend fun readSharedFile(context: Context, uri: Uri, intentType: String?): SharedFile =
     withContext(Dispatchers.IO) {
         require(uri.scheme == "content" && !uri.authority.isNullOrEmpty())
         // Require a URI grant, not just access the receiving app happens to have. In particular an
         // exported activity must not be usable to copy files from one of our own private providers.
         check(uri.authority?.substringAfter('@') != "${context.packageName}.fileprovider")
-        check(
-            context.checkUriPermission(
-                uri,
-                Process.myPid(),
-                Process.myUid(),
-                Intent.FLAG_GRANT_READ_URI_PERMISSION
-            ) == PackageManager.PERMISSION_GRANTED
-        )
+        check(context.hasSharedFileReadGrant(uri))
         val resolver = context.contentResolver
         var name: String? = null
         var size: Long? = null

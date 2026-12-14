@@ -5,7 +5,9 @@
     <string name="bookmark_add_edit_url">Modifier l’URL</string>
     <string name="bookmark_add_paste">Coller</string>
     <string name="bookmark_add_invalid_url">Saisissez une adresse comme https://example.com</string>
-    <string name="bookmark_add_no_link">Le texte partagé ne contient aucune adresse web. Saisissez-en une ci-dessous.</string>
+    <string name="share_link_title">Enregistrer le lien partagé</string>
+    <string name="share_link_note_description">Conserver tout le texte partagé.</string>
+    <string name="share_link_bookmark_description">Ajouter le lien à vos signets.</string>
     <string name="bookmark_add_fetch_title">Récupérer le titre de la page</string>
     <string name="bookmark_add_fetching">Récupération du titre de la page…</string>
     <string name="bookmark_add_fetched">Titre de la page</string>

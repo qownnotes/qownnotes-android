@@ -30,11 +30,7 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
-        <!--
-            The application is one activity, and a share has to reach the instance the user is
-            looking at, so a share cannot be allowed to stack a second copy of it behind or in
-            front of the running one.
-        -->
+        <!-- Forwarded shares reach the running main activity rather than stacking a second copy. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -44,30 +40,19 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- One share target: file streams get a destination picker; plain text creates a note. -->
-            <intent-filter android:label="@string/share_to_new_note">
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="*/*" />
-            </intent-filter>
         </activity>
-        <!--
-            A second share target for web addresses, listed in the share sheet as its own entry, so
-            a browser page becomes a bookmark in a sheet over the browser instead of a new note.
-        -->
+        <!-- One share target decides what to do after reading the shared content. -->
         <activity
-            android:name=".ShareBookmarkActivity"
+            android:name=".ShareActivity"
             android:excludeFromRecents="true"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:label="@string/bookmark_share_target"
             android:taskAffinity=""
             android:theme="@style/Theme.QOwnNotes.Sheet"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/plain" />
+                <data android:mimeType="*/*" />
             </intent-filter>
         </activity>
         <activity
