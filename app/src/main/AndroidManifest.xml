@@ -45,7 +45,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <!-- One share target: file streams get a destination picker; plain text creates a note. -->
-            <intent-filter>
+            <intent-filter android:label="@string/share_to_new_note">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="*/*" />

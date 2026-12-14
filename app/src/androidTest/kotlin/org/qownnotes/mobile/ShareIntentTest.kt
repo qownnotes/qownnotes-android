@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.content.pm.ResolveInfo
 import android.net.Uri
 import android.text.SpannableString
 import android.text.style.StyleSpan
@@ -99,10 +100,15 @@ class ShareIntentTest {
      */
     @Test
     fun offersItselfAsASingleInstancedShareTargetForText() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
         val target = shareTargetFor("text/plain")
 
         assertNotNull("the application is not offered as a share target", target)
-        assertEquals(ActivityInfo.LAUNCH_SINGLE_TASK, target?.launchMode)
+        assertEquals(ActivityInfo.LAUNCH_SINGLE_TASK, target?.activityInfo?.launchMode)
+        assertEquals(
+            context.getString(R.string.share_to_new_note),
+            target?.loadLabel(context.packageManager)?.toString()
+        )
     }
 
     /**
@@ -121,12 +127,11 @@ class ShareIntentTest {
         assertNotNull("no share target for application/pdf", shareTargetFor("application/pdf"))
     }
 
-    private fun shareTargetFor(type: String): ActivityInfo? {
+    private fun shareTargetFor(type: String): ResolveInfo? {
         val context = ApplicationProvider.getApplicationContext<Context>()
         return context.packageManager
             .queryIntentActivities(sendIntent(type).setPackage(context.packageName), 0)
-            .map { it.activityInfo }
-            .firstOrNull { it.name == MainActivity::class.java.name }
+            .firstOrNull { it.activityInfo.name == MainActivity::class.java.name }
     }
 
     private fun sendIntent(type: String) = Intent(Intent.ACTION_SEND).setType(type)

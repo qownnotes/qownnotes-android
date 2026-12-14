@@ -16,6 +16,11 @@ zero-based increasing release counter within the month. See [the release guide](
   adding it twice. The bookmarks note is created if it does not exist yet. The bookmark page
   also has an **Add bookmark** button for typing or pasting an address.
 
+### Changed
+
+- The Android share sheet labels the note action **New note** to distinguish it from
+  **Save as bookmark**.
+
 ## [26.12.0] - 2026-12-11
 
 ### Added
