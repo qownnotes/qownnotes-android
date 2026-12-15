@@ -6612,6 +6612,22 @@ private fun FindInNoteBar(
                         maxLines = 1,
                         modifier = Modifier.testTag("find-match-status")
                     )
+                    if (query.isNotEmpty()) {
+                        IconButton(
+                            onClick = {
+                                onQueryChange("")
+                                focusRequester.requestFocus()
+                            },
+                            modifier = Modifier.size(32.dp).testTag("clear-find-query")
+                        ) {
+                            Icon(
+                                Icons.Filled.Close,
+                                contentDescription = stringResource(R.string.action_clear_search),
+                                modifier = Modifier.size(18.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                 }
             }
         )

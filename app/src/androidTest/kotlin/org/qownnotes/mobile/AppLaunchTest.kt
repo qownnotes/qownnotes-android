@@ -3193,6 +3193,7 @@ class AppLaunchTest {
 
         composeRule.onNodeWithTag("find-in-note").performClick()
         composeRule.onNodeWithTag("format-toolbar").assertDoesNotExist()
+        composeRule.onNodeWithTag("clear-find-query").assertDoesNotExist()
         composeRule.onNodeWithTag("note-find-field").performTextInput("**salt**")
         composeRule.waitForText("1 of 1")
 
@@ -3206,6 +3207,12 @@ class AppLaunchTest {
         composeRule.waitUntil(timeoutMillis = 10_000) {
             editorSelectionStart() == source.lastIndexOf("salt")
         }
+
+        composeRule.onNodeWithTag("clear-find-query").performClick()
+        composeRule.onNodeWithTag("clear-find-query").assertDoesNotExist()
+        composeRule.onNodeWithTag("find-next").assertIsNotEnabled()
+        composeRule.onNodeWithTag("note-find-field").performTextInput("salt")
+        composeRule.waitForText("1 of 2")
 
         composeRule.onNodeWithTag("close-find").performClick()
         composeRule.onNodeWithTag("note-find-field").assertDoesNotExist()

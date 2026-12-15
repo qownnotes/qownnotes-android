@@ -16,6 +16,7 @@ zero-based increasing release counter within the month. See [the release guide](
   The bookmark sheet opens over the sharing app, fetches the page title automatically,
   suggests your existing tags, and updates a page you already bookmarked instead of adding it
   twice. The bookmark page also has an **Add bookmark** button for typing or pasting an address.
+- Clear the **Find in note** search field with one tap while keeping the search bar open.
 
 ## [26.12.0] - 2026-12-11
 
