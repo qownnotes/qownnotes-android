@@ -4195,7 +4195,7 @@ class AppLaunchTest {
         composeRule.onNodeWithText("Checklist").performClick()
         composeRule.waitForTag("markdown-view")
 
-        onView(withId(R.id.markdown_view)).perform(longPressRenderedCheckbox("Child"))
+        longPressRenderedCheckbox("Child")
         waitForTaskActions()
         onView(withText("Copy block")).perform(click())
 
@@ -4229,11 +4229,11 @@ class AppLaunchTest {
         composeRule.onNodeWithText("Checklist").performClick()
         composeRule.waitForTag("markdown-view")
 
-        onView(withId(R.id.markdown_view)).perform(longPressRenderedCheckbox("Parent"))
+        longPressRenderedCheckbox("Parent")
         waitForTaskActions()
         onView(withContentDescription("Cancel")).perform(click())
         assertEquals(listOf(content), noteContents("alice"))
-        onView(withId(R.id.markdown_view)).perform(longPressRenderedCheckbox("Parent"))
+        longPressRenderedCheckbox("Parent")
         waitForTaskActions()
         onView(withText("Delete block")).perform(click())
         composeRule.onNodeWithText("Delete checkbox block?").assertIsDisplayed()
@@ -4241,7 +4241,7 @@ class AppLaunchTest {
         composeRule.onNodeWithText("Cancel").performClick()
         waitForTaskDialogToClose()
         assertEquals(listOf(content), noteContents("alice"))
-        onView(withId(R.id.markdown_view)).perform(longPressRenderedCheckbox("Parent"))
+        longPressRenderedCheckbox("Parent")
         waitForTaskActions()
         onView(withText("Delete block")).perform(click())
         composeRule.waitForTag("confirm-delete-task")
@@ -4265,7 +4265,7 @@ class AppLaunchTest {
         application.fakeSyncScheduler.pause()
         composeRule.onNodeWithText("Checklist").performClick()
         composeRule.waitForTag("markdown-view")
-        onView(withId(R.id.markdown_view)).perform(longPressRenderedCheckbox("Child"))
+        longPressRenderedCheckbox("Child")
         waitForTaskActions()
         onView(withText("Delete block")).perform(click())
         composeRule.waitForTag("confirm-delete-task")
@@ -4282,7 +4282,7 @@ class AppLaunchTest {
         }
         // A lone remaining task has no drag handle, but still offers block deletion.
         waitForTaskDialogToClose()
-        onView(withId(R.id.markdown_view)).perform(longPressRenderedCheckbox("Parent"))
+        longPressRenderedCheckbox("Parent")
         waitForTaskActions()
         onView(withText("Delete block")).perform(click())
         composeRule.waitForTag("confirm-delete-task")
@@ -4921,29 +4921,49 @@ class AppLaunchTest {
     )
 
     /** Long-presses the checkbox drawn in the leading margin before the task with [label]. */
-    private fun longPressRenderedCheckbox(label: String): ViewAction = GeneralClickAction(
-        Tap.LONG,
-        { view ->
-            val text = view as TextView
-            val start = text.text.indexOf(label)
-            val layout = text.layout
-            val line = layout.getLineForOffset(start)
-            val margin = (text.text as Spanned)
-                .getSpans(start, start + 1, LeadingMarginSpan::class.java)
-                .filter { (text.text as Spanned).getSpanStart(it) == start }
-                .maxOf { it.getLeadingMargin(true) }
-            val location = IntArray(2).also(view::getLocationOnScreen)
-            floatArrayOf(
-                location[0] + text.totalPaddingLeft + layout.getPrimaryHorizontal(start) -
-                    margin / 2f,
-                location[1] + text.totalPaddingTop +
-                    (layout.getLineTop(line) + layout.getLineBottom(line)) / 2f
+    private fun longPressRenderedCheckbox(label: String) {
+        // The hosted view can be present before the note arrives and Markwon lays out its tasks.
+        composeRule.waitUntil(
+            conditionDescription = "checkbox for \"$label\" is laid out",
+            timeoutMillis = 10_000
+        ) {
+            composeRule.runOnUiThread {
+                val view = composeRule.activity.findViewById<TextView>(R.id.markdown_view)
+                view != null && renderedCheckboxCoordinates(view, label) != null
+            }
+        }
+        onView(withId(R.id.markdown_view)).perform(
+            GeneralClickAction(
+                Tap.LONG,
+                { view ->
+                    checkNotNull(renderedCheckboxCoordinates(view as TextView, label)) {
+                        "Checkbox for \"$label\" is no longer laid out"
+                    }
+                },
+                Press.FINGER,
+                InputDevice.SOURCE_UNKNOWN,
+                MotionEvent.BUTTON_PRIMARY
             )
-        },
-        Press.FINGER,
-        InputDevice.SOURCE_UNKNOWN,
-        MotionEvent.BUTTON_PRIMARY
-    )
+        )
+    }
+
+    private fun renderedCheckboxCoordinates(view: TextView, label: String): FloatArray? {
+        if (view.isLayoutRequested) return null
+        val layout = view.layout ?: return null
+        val text = view.text as? Spanned ?: return null
+        val start = text.indexOf(label)
+        if (start < 0) return null
+        val margin = text.getSpans(start, start + 1, LeadingMarginSpan::class.java)
+            .filter { text.getSpanStart(it) == start }
+            .maxOfOrNull { it.getLeadingMargin(true) } ?: return null
+        val line = layout.getLineForOffset(start)
+        val location = IntArray(2).also(view::getLocationOnScreen)
+        return floatArrayOf(
+            location[0] + view.totalPaddingLeft + layout.getPrimaryHorizontal(start) - margin / 2f,
+            location[1] + view.totalPaddingTop +
+                (layout.getLineTop(line) + layout.getLineBottom(line)) / 2f
+        )
+    }
 
     /**
      * Presses in the middle of a rendered line instead of in the middle of the view, because the
