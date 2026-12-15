@@ -240,7 +240,7 @@
     <string name="format_bold">Gras</string>
     <string name="format_italic">Italique</string>
     <string name="format_strikethrough">Barré</string>
-    <string name="format_code">Code en ligne</string>
+    <string name="format_code">Code</string>
     <string name="format_link">Insérer un lien</string>
     <string name="format_heading">Titre</string>
     <string name="format_numbered_list">Créer un élément de liste numérotée</string>
@@ -283,7 +283,7 @@
     <string name="toolbar_help_bold">Met le texte sélectionné en gras ou commence un texte en gras.</string>
     <string name="toolbar_help_italic">Met le texte sélectionné en italique ou commence un texte en italique.</string>
     <string name="toolbar_help_strikethrough">Barre le texte sélectionné ou commence un texte barré.</string>
-    <string name="toolbar_help_code">Met le texte sélectionné en forme de code en ligne, comme une commande ou un nom de fichier.</string>
+    <string name="toolbar_help_code">Met une seule ligne en forme de code en ligne ou plusieurs lignes sélectionnées en forme de bloc de code délimité.</string>
     <string name="toolbar_help_quote">Transforme la ligne actuelle ou les lignes sélectionnées en citation.</string>
     <string name="toolbar_help_list">Commence un élément de liste à puces sur la ligne actuelle ou les lignes sélectionnées.</string>
     <string name="toolbar_help_numbered_list">Commence un élément de liste numérotée sur la ligne actuelle ou les lignes sélectionnées.</string>

@@ -247,7 +247,7 @@
     <string name="format_bold">Pogrubienie</string>
     <string name="format_italic">Kursywa</string>
     <string name="format_strikethrough">Przekreślenie</string>
-    <string name="format_code">Kod w linii</string>
+    <string name="format_code">Kod</string>
     <string name="format_link">Wstaw link</string>
     <string name="format_heading">Nagłówek</string>
     <string name="format_numbered_list">Utwórz element listy numerowanej</string>
@@ -290,7 +290,7 @@
     <string name="toolbar_help_bold">Pogrubia zaznaczony tekst lub rozpoczyna pogrubiony tekst.</string>
     <string name="toolbar_help_italic">Zmienia zaznaczony tekst na kursywę lub rozpoczyna tekst kursywą.</string>
     <string name="toolbar_help_strikethrough">Przekreśla zaznaczony tekst lub rozpoczyna przekreślony tekst.</string>
-    <string name="toolbar_help_code">Formatuje zaznaczony tekst jako kod w wierszu, np. polecenie lub nazwę pliku.</string>
+    <string name="toolbar_help_code">Formatuje pojedynczy wiersz jako kod w tekście lub kilka zaznaczonych wierszy jako blok kodu z ogranicznikami.</string>
     <string name="toolbar_help_quote">Zamienia bieżący lub zaznaczone wiersze w cytat.</string>
     <string name="toolbar_help_list">Rozpoczyna element listy punktowanej w bieżącym lub zaznaczonych wierszach.</string>
     <string name="toolbar_help_numbered_list">Rozpoczyna element listy numerowanej w bieżącym lub zaznaczonych wierszach.</string>

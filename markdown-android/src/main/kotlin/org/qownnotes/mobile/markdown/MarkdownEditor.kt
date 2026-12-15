@@ -93,7 +93,7 @@ fun applyMarkdownFormat(
         MarkdownFormatAction.BOLD -> source.wrap(start, end, "**", "**")
         MarkdownFormatAction.ITALIC -> source.wrap(start, end, "_", "_")
         MarkdownFormatAction.STRIKETHROUGH -> source.wrap(start, end, "~~", "~~")
-        MarkdownFormatAction.CODE -> source.wrap(start, end, "`", "`")
+        MarkdownFormatAction.CODE -> source.formatCode(start, end, selected)
         MarkdownFormatAction.LINK -> {
             val label = selected.ifEmpty { "text" }
             val replacement = "[$label](url)"
@@ -199,6 +199,20 @@ private fun String.wrap(start: Int, end: Int, before: String, after: String): Ma
         start + before.length,
         end + before.length
     )
+}
+
+private val CODE_LINE_BREAK = Regex("\\r\\n|[\\r\\n]")
+private val CODE_FENCE_RUN = Regex("`{3,}")
+
+private fun String.formatCode(start: Int, end: Int, selected: String): MarkdownTextEdit {
+    val lineBreak = CODE_LINE_BREAK.find(selected)?.value ?: return wrap(start, end, "`", "`")
+    // A backtick run in the selection must not close the new block.
+    val longestRun = CODE_FENCE_RUN.findAll(selected).maxOfOrNull { it.value.length } ?: 2
+    val fence = "`".repeat(longestRun + 1)
+    val beforeFence = if (start > 0 && this[start - 1] !in "\r\n") lineBreak else ""
+    val beforeClosing = if (selected.last() !in "\r\n") lineBreak else ""
+    val afterFence = if (end < length && this[end] !in "\r\n") lineBreak else ""
+    return wrap(start, end, "$beforeFence$fence$lineBreak", "$beforeClosing$fence$afterFence")
 }
 
 private fun String.prefixLines(start: Int, end: Int, prefix: String): MarkdownTextEdit {

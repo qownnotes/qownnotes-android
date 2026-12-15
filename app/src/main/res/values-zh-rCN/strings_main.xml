@@ -229,7 +229,7 @@
     <string name="format_bold">粗体</string>
     <string name="format_italic">斜体</string>
     <string name="format_strikethrough">删除线</string>
-    <string name="format_code">行内代码</string>
+    <string name="format_code">代码</string>
     <string name="format_link">插入链接</string>
     <string name="format_heading">标题</string>
     <string name="format_numbered_list">创建编号列表项</string>
@@ -272,7 +272,7 @@
     <string name="toolbar_help_bold">将所选文本设为粗体，或开始输入粗体文本。</string>
     <string name="toolbar_help_italic">将所选文本设为斜体，或开始输入斜体文本。</string>
     <string name="toolbar_help_strikethrough">为所选文本添加删除线，或开始输入带删除线的文本。</string>
-    <string name="toolbar_help_code">将所选文本设为行内代码，例如命令或文件名。</string>
+    <string name="toolbar_help_code">将单行文本格式化为行内代码，或将选中的多行文本格式化为围栏代码块。</string>
     <string name="toolbar_help_quote">将当前行或所选行变为引用块。</string>
     <string name="toolbar_help_list">在当前行或所选行开始一个项目符号列表项。</string>
     <string name="toolbar_help_numbered_list">在当前行或所选行开始一个编号列表项。</string>

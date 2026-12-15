@@ -237,7 +237,7 @@
     <string name="format_bold">Bold</string>
     <string name="format_italic">Italic</string>
     <string name="format_strikethrough">Strikethrough</string>
-    <string name="format_code">Inline code</string>
+    <string name="format_code">Code</string>
     <string name="format_link">Insert link</string>
     <string name="format_heading">Heading</string>
     <string name="format_numbered_list">Create numbered list item</string>
@@ -286,7 +286,7 @@
     <string name="toolbar_help_bold">Make the selected text bold, or start bold text.</string>
     <string name="toolbar_help_italic">Make the selected text italic, or start italic text.</string>
     <string name="toolbar_help_strikethrough">Strike through the selected text, or start struck-through text.</string>
-    <string name="toolbar_help_code">Format the selected text as inline code, such as a command or file name.</string>
+    <string name="toolbar_help_code">Format a single line as inline code or multiple selected lines as a fenced code block.</string>
     <string name="toolbar_help_quote">Turn the current or selected lines into a block quote.</string>
     <string name="toolbar_help_list">Start a bulleted list item on the current or selected lines.</string>
     <string name="toolbar_help_numbered_list">Start a numbered list item on the current or selected lines.</string>

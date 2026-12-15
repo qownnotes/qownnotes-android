@@ -36,6 +36,42 @@ class MarkdownFormattingTest {
     }
 
     @Test
+    fun codeFormatsASingleLineOrCaretInline() {
+        assertEquals(
+            MarkdownTextEdit("some `text`", 6, 10),
+            applyMarkdownFormat("some text", 5, 9, MarkdownFormatAction.CODE)
+        )
+        assertEquals(
+            MarkdownTextEdit("some ``text", 6, 6),
+            applyMarkdownFormat("some text", 5, 5, MarkdownFormatAction.CODE)
+        )
+    }
+
+    @Test
+    fun codeFencesOnlyTheSelectedTextAndKeepsItSelected() {
+        val selected = "one\n  two"
+        val source = "Before $selected after"
+        val start = source.indexOf(selected)
+        val edit =
+            applyMarkdownFormat(source, start + selected.length, start, MarkdownFormatAction.CODE)
+
+        assertEquals("Before \n```\n$selected\n```\n after", edit.text)
+        assertEquals(selected, edit.text.substring(edit.selectionStart, edit.selectionEnd))
+    }
+
+    @Test
+    fun codeFencesPreserveLineEndingsAndDoNotCloseOnSelectedBackticks() {
+        val selected = "one\r\n```\r\ntwo\r\n"
+        val source = "Before\r\n${selected}After"
+        val start = source.indexOf(selected)
+        val edit =
+            applyMarkdownFormat(source, start, start + selected.length, MarkdownFormatAction.CODE)
+
+        assertEquals("Before\r\n````\r\n$selected````\r\nAfter", edit.text)
+        assertEquals(selected, edit.text.substring(edit.selectionStart, edit.selectionEnd))
+    }
+
+    @Test
     fun headingLevelPrefixesTheCurrentLineAndKeepsTheCaretInItsText() {
         val edit = applyMarkdownHeading("intro\ntitle\nrest", 8, 8, 3)
 

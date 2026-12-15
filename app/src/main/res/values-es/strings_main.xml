@@ -240,7 +240,7 @@
     <string name="format_bold">Negrita</string>
     <string name="format_italic">Cursiva</string>
     <string name="format_strikethrough">Tachado</string>
-    <string name="format_code">Código en línea</string>
+    <string name="format_code">Código</string>
     <string name="format_link">Insertar enlace</string>
     <string name="format_heading">Encabezado</string>
     <string name="format_numbered_list">Crear elemento de lista numerada</string>
@@ -283,7 +283,7 @@
     <string name="toolbar_help_bold">Pone en negrita el texto seleccionado o empieza texto en negrita.</string>
     <string name="toolbar_help_italic">Pone en cursiva el texto seleccionado o empieza texto en cursiva.</string>
     <string name="toolbar_help_strikethrough">Tacha el texto seleccionado o empieza texto tachado.</string>
-    <string name="toolbar_help_code">Da formato de código en línea al texto seleccionado, como un comando o un nombre de archivo.</string>
+    <string name="toolbar_help_code">Da formato de código en línea a una sola línea o de bloque de código delimitado a varias líneas seleccionadas.</string>
     <string name="toolbar_help_quote">Convierte la línea actual o las seleccionadas en una cita.</string>
     <string name="toolbar_help_list">Empieza un elemento de lista con viñeta en la línea actual o las seleccionadas.</string>
     <string name="toolbar_help_numbered_list">Empieza un elemento de lista numerada en la línea actual o las seleccionadas.</string>

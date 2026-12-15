@@ -235,7 +235,7 @@
     <string name="format_bold">Fett</string>
     <string name="format_italic">Kursiv</string>
     <string name="format_strikethrough">Durchgestrichen</string>
-    <string name="format_code">Inline-Code</string>
+    <string name="format_code">Code</string>
     <string name="format_link">Link einfügen</string>
     <string name="format_heading">Überschrift</string>
     <string name="format_numbered_list">Nummerierten Listeneintrag erstellen</string>
@@ -278,7 +278,7 @@
     <string name="toolbar_help_bold">Formatiert den ausgewählten Text fett oder beginnt fetten Text.</string>
     <string name="toolbar_help_italic">Formatiert den ausgewählten Text kursiv oder beginnt kursiven Text.</string>
     <string name="toolbar_help_strikethrough">Streicht den ausgewählten Text durch oder beginnt durchgestrichenen Text.</string>
-    <string name="toolbar_help_code">Formatiert den ausgewählten Text als Inline-Code, etwa einen Befehl oder Dateinamen.</string>
+    <string name="toolbar_help_code">Formatiert eine einzelne Zeile als Inline-Code oder mehrere ausgewählte Zeilen als Codeblock mit Begrenzungszeichen.</string>
     <string name="toolbar_help_quote">Macht die aktuelle oder ausgewählte Zeilen zu einem Zitat.</string>
     <string name="toolbar_help_list">Beginnt einen Aufzählungspunkt in der aktuellen oder den ausgewählten Zeilen.</string>
     <string name="toolbar_help_numbered_list">Beginnt einen nummerierten Listeneintrag in der aktuellen oder den ausgewählten Zeilen.</string>

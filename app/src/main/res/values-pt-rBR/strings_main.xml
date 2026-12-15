@@ -240,7 +240,7 @@
     <string name="format_bold">Negrito</string>
     <string name="format_italic">Itálico</string>
     <string name="format_strikethrough">Tachado</string>
-    <string name="format_code">Código embutido</string>
+    <string name="format_code">Código</string>
     <string name="format_link">Inserir link</string>
     <string name="format_heading">Título</string>
     <string name="format_numbered_list">Criar item de lista numerada</string>
@@ -283,7 +283,7 @@
     <string name="toolbar_help_bold">Deixa o texto selecionado em negrito ou começa um texto em negrito.</string>
     <string name="toolbar_help_italic">Deixa o texto selecionado em itálico ou começa um texto em itálico.</string>
     <string name="toolbar_help_strikethrough">Risca o texto selecionado ou começa um texto tachado.</string>
-    <string name="toolbar_help_code">Formata o texto selecionado como código em linha, como um comando ou nome de arquivo.</string>
+    <string name="toolbar_help_code">Formata uma única linha como código em linha ou várias linhas selecionadas como um bloco de código delimitado.</string>
     <string name="toolbar_help_quote">Transforma a linha atual ou as selecionadas em uma citação.</string>
     <string name="toolbar_help_list">Começa um item de lista com marcadores na linha atual ou nas selecionadas.</string>
     <string name="toolbar_help_numbered_list">Começa um item de lista numerada na linha atual ou nas selecionadas.</string>

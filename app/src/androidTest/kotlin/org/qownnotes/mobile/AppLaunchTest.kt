@@ -2550,6 +2550,28 @@ class AppLaunchTest {
     }
 
     @Test
+    fun codeToolbarButtonFencesMultipleSelectedLinesAndCanUndo() {
+        val selected = "first line\nsecond line"
+        val source = "# Code sample\n\n$selected"
+        importAccount("alice", "Code sample", "etag-1", 10, source)
+        composeRule.onNodeWithText("Code sample").performClick()
+        composeRule.enterEditMode()
+        onView(withId(R.id.markdown_editor)).perform(click())
+        composeRule.runOnUiThread {
+            composeRule.activity.findViewById<android.widget.EditText>(R.id.markdown_editor)
+                .setSelection(source.indexOf(selected), source.length)
+        }
+
+        composeRule.onNodeWithTag("format-code").performScrollTo().performClick()
+
+        onView(withId(R.id.markdown_editor)).check(
+            matches(withText("# Code sample\n\n```\n$selected\n```"))
+        )
+        composeRule.onNodeWithTag("undo-edit").performScrollTo().assertIsEnabled().performClick()
+        onView(withId(R.id.markdown_editor)).check(matches(withText(source)))
+    }
+
+    @Test
     fun toolbarInsertsLocalDateAtTheSelectionAndCanUndo() {
         importAccount("alice", "Existing note", "etag-1", 10)
         composeRule.onNodeWithText("Existing note").performClick()

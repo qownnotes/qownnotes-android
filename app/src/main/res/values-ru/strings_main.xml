@@ -247,7 +247,7 @@
     <string name="format_bold">Полужирный</string>
     <string name="format_italic">Курсив</string>
     <string name="format_strikethrough">Зачёркнутый</string>
-    <string name="format_code">Встроенный код</string>
+    <string name="format_code">Код</string>
     <string name="format_link">Вставить ссылку</string>
     <string name="format_heading">Заголовок</string>
     <string name="format_numbered_list">Создать элемент нумерованного списка</string>
@@ -290,7 +290,7 @@
     <string name="toolbar_help_bold">Сделать выделенный текст жирным или начать жирный текст.</string>
     <string name="toolbar_help_italic">Сделать выделенный текст курсивом или начать текст курсивом.</string>
     <string name="toolbar_help_strikethrough">Зачеркнуть выделенный текст или начать зачёркнутый текст.</string>
-    <string name="toolbar_help_code">Оформить выделенный текст как встроенный код, например команду или имя файла.</string>
+    <string name="toolbar_help_code">Оформляет одну строку как встроенный код, а несколько выделенных строк — как блок кода с ограничителями.</string>
     <string name="toolbar_help_quote">Превратить текущую или выделенные строки в цитату.</string>
     <string name="toolbar_help_list">Начать элемент маркированного списка в текущей или выделенных строках.</string>
     <string name="toolbar_help_numbered_list">Начать элемент нумерованного списка в текущей или выделенных строках.</string>

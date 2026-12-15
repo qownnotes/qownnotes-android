@@ -18,6 +18,11 @@ zero-based increasing release counter within the month. See [the release guide](
   twice. The bookmark page also has an **Add bookmark** button for typing or pasting an address.
 - Clear the **Find in note** search field with one tap while keeping the search bar open.
 
+### Changed
+
+- The editor’s **Code** button wraps multiline selections in a fenced Markdown code block and
+  still applies inline code to single-line selections.
+
 ## [26.12.0] - 2026-12-11
 
 ### Added

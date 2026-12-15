@@ -240,7 +240,7 @@
     <string name="format_bold">Grassetto</string>
     <string name="format_italic">Corsivo</string>
     <string name="format_strikethrough">Barrato</string>
-    <string name="format_code">Codice in linea</string>
+    <string name="format_code">Codice</string>
     <string name="format_link">Inserisci link</string>
     <string name="format_heading">Titolo</string>
     <string name="format_numbered_list">Crea elemento elenco numerato</string>
@@ -283,7 +283,7 @@
     <string name="toolbar_help_bold">Mette in grassetto il testo selezionato o inizia un testo in grassetto.</string>
     <string name="toolbar_help_italic">Mette in corsivo il testo selezionato o inizia un testo in corsivo.</string>
     <string name="toolbar_help_strikethrough">Barra il testo selezionato o inizia un testo barrato.</string>
-    <string name="toolbar_help_code">Formatta il testo selezionato come codice in linea, ad esempio un comando o un nome di file.</string>
+    <string name="toolbar_help_code">Formatta una sola riga come codice in linea o più righe selezionate come blocco di codice delimitato.</string>
     <string name="toolbar_help_quote">Trasforma la riga corrente o le righe selezionate in una citazione.</string>
     <string name="toolbar_help_list">Inizia una voce di elenco puntato sulla riga corrente o sulle righe selezionate.</string>
     <string name="toolbar_help_numbered_list">Inizia una voce di elenco numerato sulla riga corrente o sulle righe selezionate.</string>
