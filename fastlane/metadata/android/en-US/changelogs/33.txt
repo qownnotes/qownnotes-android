@@ -1,0 +1,4 @@
+• Share text or links from other apps to create notes. For links, choose Save as bookmark to fetch the page title, add tags, and update an existing bookmark for the same page.
+• Add bookmarks by typing or pasting a web address.
+• Clear the Find in note field with one tap.
+• Use the editor’s Code button to wrap multiline selections in a fenced code block.

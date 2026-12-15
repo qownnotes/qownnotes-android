@@ -8,6 +8,8 @@ zero-based increasing release counter within the month. See [the release guide](
 
 ## [Unreleased]
 
+## [26.12.1] - 2026-12-15
+
 ### Added
 
 - Share to **QOwnNotes** from a browser or another app. Text containing a web link offers
@@ -899,7 +901,8 @@ zero-based increasing release counter within the month. See [the release guide](
   `QOwnNotes Dev`.
 - JVM, MockWebServer, Room, Markdown widget, Compose, migration, and Android device test coverage.
 
-[Unreleased]: https://github.com/qownnotes/qownnotes-android/compare/v26.12.0...HEAD
+[Unreleased]: https://github.com/qownnotes/qownnotes-android/compare/v26.12.1...HEAD
+[26.12.1]: https://github.com/qownnotes/qownnotes-android/compare/v26.12.0...v26.12.1
 [26.12.0]: https://github.com/qownnotes/qownnotes-android/compare/v26.11.5...v26.12.0
 [26.11.5]: https://github.com/qownnotes/qownnotes-android/compare/v26.11.4...v26.11.5
 [26.11.4]: https://github.com/qownnotes/qownnotes-android/compare/v26.11.3...v26.11.4

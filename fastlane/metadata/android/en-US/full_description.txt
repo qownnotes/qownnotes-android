@@ -26,6 +26,7 @@ Features include:
 * View images full screen with zoom, copy them, or annotate a new copy without overwriting originals
 * Home-screen widgets for note lists and selected notes
 * Browse, edit, and delete bookmarks offline, and insert images while editing notes
+* Share text or links from other apps to create notes or save bookmarks with automatically fetched page titles
 * Take photos while editing notes, with configurable photo resolution
 * Record audio notes from the app or widget and play audio attachments in the app
 * Light and dark themes on Android 9 and newer
