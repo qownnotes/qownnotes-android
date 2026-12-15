@@ -2776,6 +2776,7 @@ class AppLaunchTest {
         }
         composeRule.onNodeWithTag("create-deck-card-link").assertExists()
         composeRule.onNodeWithTag("finish-editing").performClick()
+        composeRule.waitUntilDisplayed("back-to-note-list")
         composeRule.onNodeWithTag("back-to-note-list").performClick()
 
         // A failed check is repeated, and a server without Deck hides the action.
@@ -2792,6 +2793,7 @@ class AppLaunchTest {
         )
         assertFalse(application.component.settings.nextcloudDeckAvailable(accountId).value)
         composeRule.onNodeWithTag("finish-editing").performClick()
+        composeRule.waitUntilDisplayed("back-to-note-list")
         composeRule.onNodeWithTag("back-to-note-list").performClick()
 
         // A completed check is not repeated in the same run.
